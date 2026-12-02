@@ -58,7 +58,7 @@ export default function CandidateStack() {
                 animate={{ left: "130%" }}
                 transition={{ delay: 1.5 + i * 0.35, duration: 1.1, ease: "easeInOut" }}
               />
-              <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-lg text-white">
+              <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 font-display text-lg text-white grid-cols-1">
                 {p.initials}
               </span>
               <div className="relative min-w-0 flex-1">

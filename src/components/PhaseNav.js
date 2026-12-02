@@ -22,7 +22,7 @@ export default function PhaseNav({ items }) {
   }, [items]);
 
   return (
-    <div className="sticky top-[81px] z-30 border-b border-brand-100 bg-white/90 backdrop-blur-xl sm:top-[89px]">
+    <div className="sticky top-[calc(81px+env(safe-area-inset-top))] z-30 border-b border-brand-100 bg-white/90 backdrop-blur-xl sm:top-[calc(89px+env(safe-area-inset-top))]">
       <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-5 py-3 sm:px-8">
         {items.map((i) => (
           <a

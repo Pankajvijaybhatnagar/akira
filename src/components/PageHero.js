@@ -10,7 +10,7 @@ export default function PageHero({ eyebrow, title, highlight = [], text, cta, as
     <section className="relative overflow-hidden border-b border-brand-100 bg-gradient-to-b from-brand-50 to-white pb-20 pt-36 sm:pb-24 sm:pt-44">
       <div className="grid-pattern-light absolute inset-0" />
       <Aurora />
-      <div className={`relative mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 ${aside ? "lg:grid-cols-2" : ""}`}>
+      <div className={`relative mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 ${aside ? "lg:grid-cols-2" : ""} grid-cols-1`}>
         <div className="max-w-3xl">
           <Reveal variant="blur" duration={0.6}>
             <p className="mb-5 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.28em] text-brand-500">

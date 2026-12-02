@@ -20,7 +20,11 @@ export const ROUTES = [
   { name: "UK", lon: -0.12, lat: 51.5, kind: "business" },
   { name: "Germany", lon: 13.4, lat: 52.52, kind: "business" },
 ];
-export const ROUTE_COLORS = { talent: [240, 126, 26], business: [190, 200, 245] };
+// Return route Japan -> India. Drawn on a higher arc so it doesn't overlap the India -> Japan line,
+// and timed half a cycle after it so the two lines take turns.
+export const RETURN_ROUTES = [{ name: "India", lon: 77.59, lat: 12.97, kind: "return", lift: 0.22, offset: 0.5 }];
+// talent = logo orange, return = logo blue (brightened so it shows on the navy globe)
+export const ROUTE_COLORS = { talent: [240, 126, 26], business: [190, 200, 245], return: [96, 140, 255] };
 
 const toVec = (lon, lat) => {
   const l = lon * RAD;
@@ -29,13 +33,13 @@ const toVec = (lon, lat) => {
 };
 
 // Points along the great circle a->b, lifted above the surface into an arc.
-function buildArc(a, b, steps = 90) {
+function buildArc(a, b, extraLift = 0, steps = 90) {
   const va = toVec(a.lon, a.lat);
   const vb = toVec(b.lon, b.lat);
   const dot = Math.min(1, Math.max(-1, va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2]));
   const omega = Math.acos(dot);
   const sinO = Math.sin(omega);
-  const lift = 0.08 + 0.22 * (omega / Math.PI);
+  const lift = 0.08 + 0.22 * (omega / Math.PI) + extraLift;
   const pts = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
@@ -64,6 +68,10 @@ export default function Globe({ className = "" }) {
       arc: buildArc(r, HUB),
       offset: i * 0.25,
     }));
+    // Japan -> India: starts at the hub, so no origin marker (India already has one)
+    for (const r of RETURN_ROUTES) {
+      routes.push({ ...r, vec: hubVec, arc: buildArc(HUB, r, r.lift), offset: r.offset, noMarker: true });
+    }
 
     // view state — the globe sweeps between Europe (lon ~15) and Japan (lon ~150)
     // so every route into Japan stays in view; dragging spins it freely.
@@ -191,7 +199,7 @@ export default function Globe({ className = "" }) {
           }
         }
         // origin marker
-        marker(r.vec, [cr, cg, cb], r.name, time + r.offset * 2, R, cx, cyc, false);
+        if (!r.noMarker) marker(r.vec, [cr, cg, cb], r.name, time + r.offset * 2, R, cx, cyc, false);
       }
 
       // hub marker on top
@@ -361,7 +369,7 @@ export default function Globe({ className = "" }) {
       ref={canvasRef}
       className={`aspect-square w-full cursor-grab touch-pan-y select-none ${className}`}
       role="img"
-      aria-label="Rotating globe showing Akira Consulting's network: bilingual talent from India and market-entry clients from the USA, UK and Germany connecting to Japan"
+      aria-label="Rotating globe showing Akira Consulting's network: bilingual talent from India and market-entry clients from the USA, UK and Germany connecting to Japan, and job opportunities and skilling flowing from Japan back to India"
     />
   );
 }

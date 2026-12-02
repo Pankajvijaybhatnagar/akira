@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { Menu, X, ArrowUpRight, ChevronDown } from "lucide-react";
+import { Menu, X, ArrowUpRight, ChevronDown, UserRound } from "lucide-react";
 import Logo from "./Logo";
 import Magnetic from "./motion/Magnetic";
 import { navLinks } from "@/data/site";
@@ -31,6 +31,12 @@ export default function Navbar() {
     setHovered(null);
   }, [pathname]);
 
+  // lock page scroll behind the mobile menu
+  useEffect(() => {
+    document.documentElement.classList.toggle("menu-open", open);
+    return () => document.documentElement.classList.remove("menu-open");
+  }, [open]);
+
   const solid = scrolled || open;
   const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
@@ -39,11 +45,11 @@ export default function Navbar() {
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,padding,box-shadow] duration-500 ${
+      className={`fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-[background-color,padding,box-shadow] duration-500 ${
         solid ? "border-b border-brand-100 bg-white/90 py-3 shadow-lg shadow-brand-900/5 backdrop-blur-xl" : "py-6"
       }`}
     >
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-[max(1.25rem,env(safe-area-inset-left))] sm:px-8">
         <Logo />
 
         <ul className="hidden items-center gap-1 lg:flex" onMouseLeave={() => setHovered(null)}>
@@ -112,7 +118,15 @@ export default function Navbar() {
           })}
         </ul>
 
-        <div className="hidden lg:block">
+        <div className="hidden items-center gap-2 lg:flex">
+          <Link
+            href="/candidate"
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-sm font-semibold transition-colors hover:bg-brand-50 hover:text-brand-600 ${
+              pathname.startsWith("/candidate") ? "text-brand-600" : "text-ink-800"
+            }`}
+          >
+            <UserRound className="h-4 w-4" /> Candidates
+          </Link>
           <Magnetic>
             <Link
               href="/contact"
@@ -128,7 +142,7 @@ export default function Navbar() {
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={() => setOpen((v) => !v)}
-          className="grid h-11 w-11 place-items-center rounded-full border border-brand-200 bg-white/70 text-ink-900 lg:hidden"
+          className="grid grid-cols-1 h-11 w-11 place-items-center rounded-full border border-brand-200 bg-white/70 text-ink-900 lg:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
         >
@@ -153,7 +167,7 @@ export default function Navbar() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.4, ease: EASE }}
-            className="max-h-[80vh] overflow-y-auto lg:hidden"
+            className="max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain lg:hidden"
           >
             <motion.ul
               initial="hidden"
@@ -175,7 +189,7 @@ export default function Navbar() {
                     {link.children && (
                       <button
                         onClick={() => setExpanded((v) => (v === link.href ? null : link.href))}
-                        className="grid h-11 w-11 place-items-center rounded-xl text-ink-700 hover:bg-brand-50"
+                        className="grid grid-cols-1 h-11 w-11 place-items-center rounded-xl text-ink-700 hover:bg-brand-50"
                         aria-label={`Show ${link.label} pages`}
                         aria-expanded={expanded === link.href}
                       >
@@ -203,7 +217,13 @@ export default function Navbar() {
                   </AnimatePresence>
                 </motion.li>
               ))}
-              <motion.li variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }} className="pb-4 pt-2">
+              <motion.li variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }} className="space-y-2 pb-4 pt-2">
+                <Link
+                  href="/candidate"
+                  className="flex items-center justify-center gap-2 rounded-full border border-brand-200 px-5 py-3 font-semibold text-brand-600"
+                >
+                  <UserRound className="h-4 w-4" /> Candidate login
+                </Link>
                 <Link
                   href="/contact"
                   className="flex items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-3 font-semibold text-white"

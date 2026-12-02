@@ -32,8 +32,8 @@ export default function ContactPage() {
         text="Tell us about your plans for Japan or the talent you are looking for — our team will get back to you."
       />
 
-      <section className="px-5 py-24 sm:px-8">
-        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-5">
+      <section className="px-5 py-20 sm:px-8 sm:py-24">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-5 grid-cols-1">
           <div className="space-y-4 lg:col-span-2">
             <Reveal>
               <h2 className="font-display text-3xl text-ink-900">How can we help?</h2>
@@ -42,7 +42,7 @@ export default function ContactPage() {
               <Reveal key={t.title} delay={i * 80} variant="left">
                 <SpotlightCard tilt={false} className="rounded-3xl">
                 <Link href={t.href} className="group flex gap-5 rounded-3xl border border-brand-100 bg-white/80 p-6 transition-all hover:border-brand-600 hover:shadow-xl hover:shadow-brand-900/5">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white">
+                  <span className="grid grid-cols-1 h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white">
                     <t.icon className="h-5 w-5" />
                   </span>
                   <div>
@@ -56,15 +56,15 @@ export default function ContactPage() {
             {details.map((d, i) => (
               <Reveal key={d.label} delay={(i + 2) * 80} variant="left">
                 <div className="flex gap-5 rounded-3xl bg-brand-50 p-6">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-600 text-white">
+                  <span className="grid grid-cols-1 h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-600 text-white">
                     <d.icon className="h-5 w-5" />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-semibold uppercase tracking-wider text-ink-700/50">{d.label}</p>
                     {d.href ? (
-                      <a href={d.href} className="mt-1 block text-lg font-semibold text-ink-900 hover:text-brand-600">{d.value}</a>
+                      <a href={d.href} className="mt-1 block break-all text-lg font-semibold text-ink-900 hover:text-brand-600">{d.value}</a>
                     ) : (
-                      <p className="mt-1 text-lg font-semibold text-ink-900">{d.value}</p>
+                      <p className="mt-1 break-words text-lg font-semibold text-ink-900">{d.value}</p>
                     )}
                   </div>
                 </div>

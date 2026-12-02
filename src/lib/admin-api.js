@@ -1,0 +1,237 @@
+"use client";
+
+/*
+ * Admin API client (see "Akira API Reference.md"). Request plumbing lives in api-core.js;
+ * the admin session uses its own token storage, separate from the candidate area.
+ */
+
+import { API_URL, ApiError, GOOGLE_CLIENT_ID, makeClient, toDate } from "./api-core";
+
+export { API_URL, ApiError, GOOGLE_CLIENT_ID, toDate };
+
+const ADMIN_ROLES = ["admin", "superadmin"];
+const client = makeClient("akira-admin-tokens");
+const { saveTokens } = client;
+export const { api, hasSession } = client;
+
+
+/** Can this user use an admin section? (see "Roles & access keys") */
+export const can = (user, key) => user?.role === "superadmin" || (user?.role === "admin" && user?.access?.[key] === true);
+export const isAdmin = (user) => ADMIN_ROLES.includes(user?.role);
+
+/** Stats may come back as an object map or an array of rows; normalise to [{ key, count }]. */
+export function toEntries(x) {
+  if (!x) return [];
+  if (Array.isArray(x)) {
+    return x.map((r) => ({
+      key: r.key ?? r.label ?? r.interested_in ?? r.interest ?? r.status ?? r.priority ?? r.name ?? "Other",
+      count: Number(r.count ?? r.total ?? r.value ?? 0),
+    }));
+  }
+  return Object.entries(x).map(([key, count]) => ({ key, count: Number(count) || 0 }));
+}
+
+function requireAdmin(user) {
+  if (!isAdmin(user)) {
+    saveTokens(null);
+    throw new ApiError(403, { message: "This account doesn't have access to the admin panel." });
+  }
+  return user;
+}
+
+// =====================================================================
+// AUTH & ACCOUNT
+// =====================================================================
+
+export async function login(email, password) {
+  const res = await api("/v1/auth/login", { method: "POST", body: { email: email.trim(), password } });
+  saveTokens(res);
+  return requireAdmin(res.user);
+}
+
+/** `idToken` is the credential from Google Identity Services. */
+export async function loginWithGoogle(idToken) {
+  const res = await api("/v1/auth/google", { method: "POST", body: { id_token: idToken } });
+  saveTokens(res);
+  try {
+    return requireAdmin(res.user);
+  } catch (e) {
+    await api("/v1/auth/logout", { method: "POST" }).catch(() => {});
+    throw e;
+  }
+}
+
+/** Signed-in admin, or null. */
+export async function getMe() {
+  if (!hasSession()) return null;
+  try {
+    const res = await api("/v1/auth/profile");
+    const user = res.data ?? res.user ?? res;
+    return isAdmin(user) ? user : null;
+  } catch (e) {
+    if (e.status === 401 || e.status === 403) {
+      saveTokens(null);
+      return null;
+    }
+    throw e;
+  }
+}
+
+export async function logout() {
+  await api("/v1/auth/logout", { method: "POST" }).catch(() => {});
+  saveTokens(null);
+}
+
+/** Step 1: emails a reset code. */
+export const forgotPassword = (email) => api("/v1/auth/forgot-password", { method: "POST", body: { email: email.trim() } });
+
+/** Step 2: sets the new password with the emailed code. */
+export const resetPassword = (email, otp, newPassword) =>
+  api("/v1/auth/update-password", { method: "POST", body: { email: email.trim(), otp: String(otp).trim(), new_password: newPassword } });
+
+/** Change password while signed in. */
+export const changePassword = (email, currentPassword, newPassword) =>
+  api("/v1/auth/update-password", { method: "POST", body: { email, current_password: currentPassword, new_password: newPassword } });
+
+export async function updateProfile(patch) {
+  await api("/v1/auth/profile", { method: "PATCH", body: patch });
+  return getMe();
+}
+
+export const listSessions = () => api("/v1/auth/sessions", { query: { limit: 20 } });
+/** body: {} this device, { session_id } one device, { all: true } every other device */
+export const endSessions = (body) => api("/v1/auth/sessions", { method: "DELETE", body });
+
+// =====================================================================
+// CONTACT FORM (public website)
+// =====================================================================
+
+/** fields: { full_name, email, company, phone, interested_in, message, website (honeypot) } */
+export const submitContact = (fields) =>
+  api("/v1/contact", { method: "POST", body: { ...fields, page_url: typeof location !== "undefined" ? location.href : undefined } });
+
+// =====================================================================
+// CONTACT MESSAGES (admin, access key "contact")
+// =====================================================================
+
+export const CONTACT_STATUSES = ["new", "in_progress", "resolved", "closed", "spam"];
+export const PRIORITIES = ["low", "normal", "high", "urgent"];
+
+/** query: { search, status, priority, assigned_to, interested_in, source, date_from, date_to, include_spam, sort_by, sort_dir, page, limit } */
+export const listContacts = (query = {}) => api("/v1/admin/contact", { query: { limit: 15, ...query } });
+
+export async function getContact(id) {
+  const res = await api("/v1/admin/contact", { query: { id } });
+  return res.data ?? res;
+}
+
+export async function getContactStats() {
+  const res = await api("/v1/admin/contact", { query: { stats: 1 } });
+  return res.data ?? res;
+}
+
+/** patch: { status, priority, assigned_to, admin_note, full_name, email, company, phone, interested_in } */
+export async function updateContact(id, patch) {
+  const res = await api("/v1/admin/contact", { method: "PUT", body: { id, ...patch } });
+  return res.data ?? null;
+}
+
+export const deleteContact = (id) => api("/v1/admin/contact", { method: "DELETE", body: { id } });
+
+/** Add an enquiry received by phone / email. */
+export const createContact = (fields) => api("/v1/admin/contact", { method: "POST", body: fields });
+
+/** Fetch every row matching the filters (pages of 100, capped) — CSV export and the daily chart. */
+export async function fetchAllContacts(query = {}, maxPages = 10) {
+  const rows = [];
+  for (let page = 1; page <= maxPages; page++) {
+    const res = await listContacts({ ...query, page, limit: 100 });
+    rows.push(...(res.data || []));
+    if (page >= (res.total_pages || 1)) break;
+  }
+  return rows;
+}
+
+/** Messages per day for the last `days` days, oldest first: [{ date: "YYYY-MM-DD", count }]. */
+export async function getDailyCounts(days = 30) {
+  const start = new Date(Date.now() - (days - 1) * 86400000);
+  const ymd = (d) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const rows = await fetchAllContacts({ date_from: ymd(start), include_spam: 0 }, 5);
+  const counts = {};
+  for (const r of rows) {
+    const k = String(r.created_at).slice(0, 10);
+    counts[k] = (counts[k] || 0) + 1;
+  }
+  return Array.from({ length: days }, (_, i) => {
+    const key = ymd(new Date(start.getTime() + i * 86400000));
+    return { date: key, count: counts[key] || 0 };
+  });
+}
+
+// =====================================================================
+// USERS (admin, access keys users-view / users-create / users-edit / users-delete)
+// =====================================================================
+
+export const ACCESS_KEYS = [
+  { key: "contact", label: "Contact messages" },
+  { key: "candidates", label: "Candidates" },
+  { key: "users-view", label: "View users" },
+  { key: "users-create", label: "Add users" },
+  { key: "users-edit", label: "Edit users" },
+  { key: "users-delete", label: "Delete users" },
+];
+
+/** query: { search, role, is_verified, page, limit, ...any column } */
+export const listUsers = (query = {}) => api("/v1/admin/users", { query: { limit: 15, ...query } });
+
+/** body: { name, email, password, is_verified, role?, access? } (role/access: superadmin only) */
+export const createUser = (body) => api("/v1/admin/users", { method: "POST", body });
+
+/** patch: { name, email, password, is_verified, phone, city, country, role?, access? } */
+export const updateUser = (id, patch) => api("/v1/admin/users", { method: "PUT", body: { id, ...patch } });
+
+export const deleteUser = (id) => api("/v1/admin/users", { method: "DELETE", body: { id } });
+
+/** Admins + superadmins, for the "Assigned to" dropdown. Empty if the user can't view users. */
+export async function listAssignees() {
+  try {
+    const [a, s] = await Promise.all([listUsers({ role: "admin", limit: 100 }), listUsers({ role: "superadmin", limit: 100 })]);
+    return [...(s.data || []), ...(a.data || [])];
+  } catch {
+    return [];
+  }
+}
+
+// =====================================================================
+// CANDIDATES (admin, access key "candidates")
+// =====================================================================
+
+export const CANDIDATE_STATUSES = ["new", "screening", "shortlisted", "interviewing", "offered", "placed", "on_hold", "rejected"];
+
+/**
+ * query: { search, status, skill, min_experience, max_experience, has_resume, job_seeking_status, notice_period,
+ *          preferred_job_type, preferred_work_mode, city, country, date_from, date_to, sort_by, sort_dir, page, limit }
+ */
+export const listCandidates = (query = {}) => api("/v1/admin/candidates", { query: { limit: 15, ...query } });
+
+export async function getCandidate(id) {
+  const res = await api("/v1/admin/candidates", { query: { id } });
+  return res.data ?? res;
+}
+
+export async function getCandidateStats() {
+  const res = await api("/v1/admin/candidates", { query: { stats: 1 } });
+  return res.data ?? res;
+}
+
+/** patch: { status, rating (1-5), admin_note, ...any profile field } */
+export async function updateCandidate(id, patch) {
+  const res = await api("/v1/admin/candidates", { method: "PUT", body: { id, ...patch } });
+  return res.data ?? null;
+}
+
+/** Deletes the candidate's resume only (not the account). */
+export const deleteCandidateResume = (id) => api("/v1/admin/candidates", { method: "DELETE", body: { id } });
+
+export const downloadCandidateResume = (id) => client.downloadFile("/v1/admin/candidates", { id, resume: 1 });
+export const viewCandidateResume = (id) => client.openFile("/v1/admin/candidates", { id, view: 1 });

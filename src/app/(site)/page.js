@@ -26,7 +26,7 @@ export default function Home() {
         <div className="grid-pattern-light absolute inset-0" />
         <Aurora />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 pb-24 sm:px-8 lg:grid-cols-2 lg:pb-28">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 pb-24 sm:px-8 lg:grid-cols-2 lg:pb-28 grid-cols-1">
           <div>
             <Reveal variant="blur" duration={0.6}>
               <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/80 py-1.5 pl-1.5 pr-4 text-sm text-ink-700 shadow-sm backdrop-blur">
@@ -102,15 +102,15 @@ export default function Home() {
       </section>
 
       {/* ---------- WELCOME / GOAL / VISION ---------- */}
-      <section className="px-5 py-28 sm:px-8">
-        <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-2 lg:items-center">
+      <section className="px-5 py-20 sm:py-28 sm:px-8">
+        <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-2 lg:items-center grid-cols-1">
           <div>
             <SectionHeading align="left" eyebrow="Who we are" title="Welcome to Akira Consulting" highlight={["Akira"]} />
             <Reveal delay={150}>
               <p className="mt-6 text-lg leading-relaxed text-ink-700/80">{intro}</p>
               <Link href="/about" className="group mt-8 inline-flex items-center gap-3 font-semibold text-brand-600">
                 Learn more about us
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-600 text-white transition-transform duration-500 group-hover:rotate-45">
+                <span className="grid grid-cols-1 h-10 w-10 place-items-center rounded-full bg-brand-600 text-white transition-transform duration-500 group-hover:rotate-45">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
               </Link>
@@ -127,7 +127,7 @@ export default function Home() {
                   }`}
                 >
                   <div className="relative flex items-start gap-5 p-8 sm:p-10">
-                    <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl ${i === 0 ? "bg-white/15 text-white" : "bg-brand-50 text-brand-600"}`}>
+                    <span className={`grid grid-cols-1 h-14 w-14 shrink-0 place-items-center rounded-2xl ${i === 0 ? "bg-white/15 text-white" : "bg-brand-50 text-brand-600"}`}>
                       <g.icon className="h-6 w-6" />
                     </span>
                     <div>
@@ -164,20 +164,20 @@ export default function Home() {
       </section>
 
       {/* ---------- FOCUSED AREAS ---------- */}
-      <section className="px-5 py-28 sm:px-8">
+      <section className="px-5 py-20 sm:py-28 sm:px-8">
         <div className="mx-auto max-w-7xl">
           <SectionHeading
             eyebrow="Akira Consulting : Focussed areas"
             title="Two practices. One bridge between India and Japan."
             highlight={["bridge"]}
           />
-          <div className="mt-16 grid gap-8 lg:grid-cols-2">
+          <div className="mt-16 grid gap-8 lg:grid-cols-2 grid-cols-1">
             {focusAreas.map((f, i) => (
               <Reveal key={f.key} delay={i * 150} variant={i === 0 ? "left" : "right"}>
                 <SpotlightCard className="group h-full rounded-[2rem] border border-brand-100 bg-white transition-shadow duration-500 hover:shadow-2xl hover:shadow-brand-900/10">
                   <article className="flex h-full flex-col p-8 sm:p-10">
                     <div className="flex items-center justify-between">
-                      <span className="grid h-16 w-16 place-items-center rounded-2xl bg-brand-600 text-white transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110">
+                      <span className="grid grid-cols-1 h-16 w-16 place-items-center rounded-2xl bg-brand-600 text-white transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110">
                         <f.icon className="h-7 w-7" />
                       </span>
                       <span className="font-display text-6xl text-brand-100 transition-colors duration-500 group-hover:text-brand-200">0{i + 1}</span>
@@ -186,7 +186,7 @@ export default function Home() {
                     <Stagger as="ul" className="mt-6 space-y-3">
                       {f.points.map((p) => (
                         <StaggerItem as="li" key={p} className="flex gap-3 text-ink-700/80">
-                          <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-600">
+                          <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-600 grid-cols-1">
                             <Check className="h-3 w-3" strokeWidth={3} />
                           </span>
                           {p}
@@ -206,7 +206,7 @@ export default function Home() {
       </section>
 
       {/* ---------- BUSINESS JOURNEY ---------- */}
-      <section className="bg-brand-50 px-5 py-28 sm:px-8">
+      <section className="bg-brand-50 px-5 py-20 sm:py-28 sm:px-8">
         <div className="mx-auto max-w-7xl">
           <SectionHeading
             eyebrow="Business consulting"
@@ -216,13 +216,13 @@ export default function Home() {
           />
           <div className="relative mt-16">
             <ScrollLine className="absolute left-[16%] right-[16%] top-[38px] hidden h-1 lg:block" />
-            <Stagger gap={0.18} className="grid gap-6 lg:grid-cols-3">
+            <Stagger gap={0.18} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               {phases.map((p) => {
                 const Icon = phaseIcons[p.id];
                 return (
                   <StaggerItem key={p.id}>
                     <Link href={`/business-consulting#${p.id}`} className="group relative block text-center">
-                      <span className="relative z-10 mx-auto grid h-20 w-20 place-items-center rounded-full border-4 border-brand-50 bg-brand-600 text-white shadow-xl shadow-brand-600/30 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6">
+                      <span className="relative z-10 mx-auto grid h-20 w-20 place-items-center rounded-full border-4 border-brand-50 bg-brand-600 text-white shadow-xl shadow-brand-600/30 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6 grid-cols-1">
                         <Icon className="h-8 w-8" />
                       </span>
                       <div className="mt-6 rounded-3xl bg-white p-8 shadow-sm transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:shadow-brand-900/10">
@@ -244,7 +244,7 @@ export default function Home() {
       </section>
 
       {/* ---------- LANGTECH ---------- */}
-      <section className="on-dark relative overflow-hidden bg-ink-800 px-5 py-28 sm:px-8">
+      <section className="on-dark relative overflow-hidden bg-ink-800 px-5 py-20 sm:py-28 sm:px-8">
         <div className="grid-pattern absolute inset-0" />
         <Aurora dark />
         <div className="relative mx-auto max-w-7xl">
@@ -261,13 +261,13 @@ export default function Home() {
             />
           </div>
 
-          <div className="mt-16 grid items-center gap-12 lg:grid-cols-2">
+          <div className="mt-16 grid items-center gap-12 lg:grid-cols-2 grid-cols-1">
             <Reveal variant="left">
               <div className="relative mx-auto max-w-md">
                 <SpotlightCard glow="rgba(255,255,255,0.12)" className="glass rounded-[2rem]">
                   <div className="p-8">
                     <div className="flex items-center gap-3">
-                      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white text-brand-600">
+                      <span className="grid grid-cols-1 h-12 w-12 place-items-center rounded-2xl bg-white text-brand-600">
                         <Languages className="h-6 w-6" />
                       </span>
                       <div>
@@ -278,7 +278,7 @@ export default function Home() {
                     <Stagger as="ul" gap={0.12} className="mt-8 space-y-4">
                       {["Fluent in Japanese & English", "Highly proficient in technology", "Requirement analysis & process streamlining", "Customized solutions with local language support"].map((t) => (
                         <StaggerItem as="li" key={t} className="flex items-center gap-3 text-white/80">
-                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/15 text-white">
+                          <span className="grid grid-cols-1 h-6 w-6 shrink-0 place-items-center rounded-full bg-white/15 text-white">
                             <Check className="h-3.5 w-3.5" strokeWidth={3} />
                           </span>
                           {t}

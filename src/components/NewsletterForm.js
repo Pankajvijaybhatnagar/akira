@@ -26,13 +26,15 @@ export default function NewsletterForm() {
       <input
         id="newsletter"
         type="email"
+        inputMode="email"
+        autoComplete="email"
         required
         placeholder="Type your email address"
-        className="min-w-0 flex-1 bg-transparent px-5 py-2.5 text-sm text-ink-900 placeholder:text-ink-700/50 focus:outline-none"
+        className="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-base text-ink-900 sm:px-5 placeholder:text-ink-700/50 focus:outline-none"
       />
       <button
         type="submit"
-        className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+        className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-brand-600 px-4 text-sm font-semibold sm:px-5 text-white transition-colors hover:bg-brand-700"
       >
         <Send className="h-3.5 w-3.5" /> Submit
       </button>

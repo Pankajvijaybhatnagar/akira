@@ -1,9 +1,15 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
+// Lives outside the (site) group, so it brings the site navbar/footer itself.
 export default function NotFound() {
   return (
-    <section className="relative grid min-h-[80vh] place-items-center overflow-hidden bg-gradient-to-b from-brand-50 to-white px-5 pt-32 text-center">
+    <>
+      <Navbar />
+      <main>
+    <section className="relative grid min-h-[80vh] place-items-center overflow-hidden bg-gradient-to-b from-brand-50 to-white px-5 pt-32 text-center grid-cols-1">
       <div className="grid-pattern-light absolute inset-0" />
       <div className="relative">
         <p className="font-display text-8xl text-gradient-brand sm:text-9xl">404</p>
@@ -17,5 +23,8 @@ export default function NotFound() {
         </Link>
       </div>
     </section>
+      </main>
+      <Footer />
+    </>
   );
 }

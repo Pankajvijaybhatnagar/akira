@@ -98,3 +98,12 @@ export const langTech = {
   eyebrow: "India to Japan",
   text: "We support global firms for their Japan market entry as well as work with local Japanese firms for implementing technology solutions with local language support. We specialize in analyzing business requirements, streamlining processes and developing customized solutions.",
 };
+
+// Options for the contact form's "I am interested in" select (also used by the admin panel filters).
+export const contactInterests = [
+  "Japan market entry / Business Consulting",
+  "Hire IT talent",
+  "Bilingual staffing",
+  "I am a candidate looking for a career in Japan",
+  "Other",
+];

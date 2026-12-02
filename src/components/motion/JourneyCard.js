@@ -38,7 +38,7 @@ export default function JourneyCard({ phases }) {
                   />
                 )}
                 <motion.span
-                  className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-brand-600"
+                  className="grid grid-cols-1 h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-brand-600"
                   animate={{ boxShadow: ["0 0 0 0 rgba(255,255,255,0.35)", "0 0 0 10px rgba(255,255,255,0)"] }}
                   transition={{ duration: 2, repeat: Infinity, delay: 1.5 + i * 0.6, repeatDelay: 1.2 }}
                 >

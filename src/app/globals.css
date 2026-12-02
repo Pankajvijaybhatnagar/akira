@@ -40,6 +40,24 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* no grey flash when tapping links/buttons on iOS & Android */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* iOS: momentum scrolling + no rubber-band gap colour mismatch */
+body {
+  overscroll-behavior-y: none;
+}
+
+/* menu open: lock page scroll behind it */
+html.menu-open,
+html.menu-open body {
+  overflow: hidden;
 }
 
 body {
@@ -97,6 +115,19 @@ body {
 html[data-intro="play"] .akira-intro,
 html[data-intro="leaving"] .akira-intro { display: grid; }
 html[data-intro="play"] { overflow: hidden; }
+
+/* Admin panel */
+@keyframes wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(14deg); }
+  20% { transform: rotate(-8deg); }
+  40% { transform: rotate(-4deg); }
+  50% { transform: rotate(10deg); }
+}
+@keyframes admin-loader {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(200%); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

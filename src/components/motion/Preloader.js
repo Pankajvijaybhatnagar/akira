@@ -10,7 +10,7 @@ import { motion, AnimatePresence } from "motion/react";
  * so the overlay is visible immediately with no flash of the page underneath.
  * Lifecycle: play -> leaving (event "akira:intro-done", page animations start) -> done.
  */
-export const INTRO_SCRIPT = `try{if(!sessionStorage.getItem("akira-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.dataset.intro="play";sessionStorage.setItem("akira-intro","1")}}catch(e){}`;
+export const INTRO_SCRIPT = `try{if(!location.pathname.startsWith("/admin")&&!sessionStorage.getItem("akira-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.dataset.intro="play";sessionStorage.setItem("akira-intro","1")}}catch(e){}`;
 
 export default function Preloader() {
   const [show, setShow] = useState(true);

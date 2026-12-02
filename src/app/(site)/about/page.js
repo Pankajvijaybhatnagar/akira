@@ -39,8 +39,8 @@ export default function AboutPage() {
       />
 
       {/* who we are */}
-      <section className="px-5 py-28 sm:px-8">
-        <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-2">
+      <section className="px-5 py-20 sm:py-28 sm:px-8">
+        <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-2 grid-cols-1">
           <SectionHeading align="left" eyebrow="Who we are" title="Welcome to Akira Consulting" highlight={["Akira"]} />
           <div>
             <Reveal className="text-lg leading-relaxed text-ink-700/80">
@@ -60,13 +60,13 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <Stagger gap={0.14} className="mx-auto mt-16 grid max-w-7xl gap-6 md:grid-cols-3">
+        <Stagger gap={0.14} className="mx-auto mt-16 grid max-w-7xl gap-6 md:grid-cols-3 grid-cols-1">
           {pillars.map((p, i) => (
             <StaggerItem key={p.title}>
               <SpotlightCard glow="rgba(255,255,255,0.16)" className="group h-full overflow-hidden rounded-[2rem] bg-brand-600 text-white">
                 <div className="relative p-10">
                   <span className="absolute right-8 top-8 font-display text-5xl text-white/10">0{i + 1}</span>
-                  <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white/15 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110">
+                  <span className="grid grid-cols-1 h-14 w-14 place-items-center rounded-2xl bg-white/15 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110">
                     <p.icon className="h-6 w-6" />
                   </span>
                   <h3 className="mt-8 font-display text-3xl">{p.title}</h3>
@@ -79,13 +79,13 @@ export default function AboutPage() {
       </section>
 
       {/* goal & vision */}
-      <section className="bg-brand-50 px-5 py-28 sm:px-8">
-        <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-2">
+      <section className="bg-brand-50 px-5 py-20 sm:py-28 sm:px-8">
+        <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-2 grid-cols-1">
           {goalVision.map((g, i) => (
             <Reveal key={g.title} delay={i * 120} variant={i === 0 ? "left" : "right"}>
               <SpotlightCard className="group h-full rounded-[2rem] bg-white shadow-xl shadow-brand-900/5">
                 <div className="p-10">
-                  <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-600 text-white transition-transform duration-500 group-hover:scale-110">
+                  <span className="grid grid-cols-1 h-14 w-14 place-items-center rounded-2xl bg-brand-600 text-white transition-transform duration-500 group-hover:scale-110">
                     <g.icon className="h-6 w-6" />
                   </span>
                   <h3 className="mt-8 font-display text-3xl text-ink-900">{g.title}</h3>
@@ -98,7 +98,7 @@ export default function AboutPage() {
       </section>
 
       {/* leadership */}
-      <section className="on-dark relative overflow-hidden bg-ink-800 px-5 py-28 sm:px-8">
+      <section className="on-dark relative overflow-hidden bg-ink-800 px-5 py-20 sm:py-28 sm:px-8">
         <div className="grid-pattern absolute inset-0" />
         <Aurora dark />
         <div className="relative mx-auto max-w-7xl">
@@ -109,7 +109,7 @@ export default function AboutPage() {
             highlight={["team"]}
             text="Decades of experience across Japan, India and global technology businesses."
           />
-          <Stagger gap={0.15} className="mt-16 grid gap-6 lg:grid-cols-3">
+          <Stagger gap={0.15} className="mt-16 grid gap-6 lg:grid-cols-3 grid-cols-1">
             {leadership.map((m) => (
               <StaggerItem key={m.name}>
                 <SpotlightCard className="group h-full rounded-[2rem] bg-white">
@@ -129,7 +129,7 @@ export default function AboutPage() {
                     <ul className="mt-7 space-y-3 border-t border-brand-100 pt-6">
                       {m.points.map((pt) => (
                         <li key={pt} className="flex gap-3 text-sm leading-relaxed text-ink-700/80">
-                          <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-600 text-white">
+                          <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-600 text-white grid-cols-1">
                             <Check className="h-3 w-3" strokeWidth={3} />
                           </span>
                           {pt}
@@ -145,7 +145,7 @@ export default function AboutPage() {
       </section>
 
       {/* org chart */}
-      <section className="px-5 py-28 sm:px-8">
+      <section className="px-5 py-20 sm:py-28 sm:px-8">
         <div className="mx-auto max-w-7xl">
           <SectionHeading eyebrow="Our organisation" title="The people behind Akira" highlight={["Akira"]} />
 
@@ -157,14 +157,14 @@ export default function AboutPage() {
           <DrawLine vertical delay={0.3} className="mx-auto h-10 w-px bg-brand-300" />
           <DrawLine delay={0.6} className="mx-auto hidden h-px max-w-3xl bg-brand-300 lg:block" />
 
-          <div className="mt-0 grid gap-8 lg:mt-10 lg:grid-cols-5">
+          <div className="mt-0 grid gap-8 lg:mt-10 lg:grid-cols-5 grid-cols-1">
             {orgChart.map((unit, ui) => {
               const Icon = unitIcons[unit.unit];
               return (
                 <Reveal key={unit.unit} delay={600 + ui * 150} className={ui === 0 ? "lg:col-span-2" : "lg:col-span-3"}>
                   <div className="h-full rounded-[2rem] border border-brand-100 bg-brand-50/60 p-6 sm:p-8">
                     <div className="flex items-center gap-3">
-                      <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-600 text-white">
+                      <span className="grid grid-cols-1 h-11 w-11 place-items-center rounded-xl bg-brand-600 text-white">
                         <Icon className="h-5 w-5" />
                       </span>
                       <h3 className="font-display text-2xl text-ink-900">{unit.unit}</h3>
@@ -172,7 +172,7 @@ export default function AboutPage() {
                         {unit.members.length}
                       </span>
                     </div>
-                    <Stagger as="ul" gap={0.06} className={`mt-6 grid gap-3 ${ui === 1 ? "sm:grid-cols-2" : ""}`}>
+                    <Stagger as="ul" gap={0.06} className={`mt-6 grid gap-3 ${ui === 1 ? "sm:grid-cols-2" : ""} grid-cols-1`}>
                       {unit.members.map((m) => (
                         <StaggerItem as="li" key={m.name}>
                           <div className="group flex items-center gap-3 rounded-2xl bg-white p-3 pr-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-brand-900/10">
@@ -196,15 +196,15 @@ export default function AboutPage() {
       </section>
 
       {/* full company details */}
-      <section className="bg-brand-50 px-5 py-28 sm:px-8">
+      <section className="bg-brand-50 px-5 py-20 sm:py-28 sm:px-8">
         <div className="mx-auto max-w-4xl">
           <SectionHeading eyebrow="Company details" title="Company information" highlight={["information"]} />
           <Reveal className="mt-14 overflow-hidden rounded-[2rem] border border-brand-100 bg-white shadow-xl shadow-brand-900/5">
             <Stagger as="dl" gap={0.05} className="divide-y divide-brand-100">
               {companyProfile.map((row) => (
-                <StaggerItem key={row.label} className="grid gap-1 px-6 py-5 transition-colors hover:bg-brand-50/60 sm:grid-cols-3 sm:gap-6 sm:px-10">
+                <StaggerItem key={row.label} className="grid grid-cols-1 gap-1 px-6 py-5 transition-colors hover:bg-brand-50/60 sm:grid-cols-3 sm:gap-6 sm:px-10">
                   <dt className="text-sm font-semibold uppercase tracking-wider text-brand-500">{row.label}</dt>
-                  <dd className="whitespace-pre-line font-medium text-ink-900 sm:col-span-2">
+                  <dd className="whitespace-pre-line break-words font-medium text-ink-900 sm:col-span-2">
                     {row.href ? (
                       <a href={row.href} className="text-brand-600 underline-offset-4 hover:underline">{row.value}</a>
                     ) : (

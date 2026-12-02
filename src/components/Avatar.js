@@ -25,7 +25,7 @@ export default function Avatar({ name, photo, size = 56, className = "" }) {
   }
   return (
     <span
-      className={`grid shrink-0 place-items-center rounded-full bg-gradient-to-br ${tone} font-display text-white ${className}`}
+      className={`grid grid-cols-1 shrink-0 place-items-center rounded-full bg-gradient-to-br ${tone} font-display text-white ${className}`}
       style={{ width: size, height: size, fontSize: size * 0.36 }}
       aria-hidden="true"
     >

@@ -42,7 +42,7 @@ export default function BusinessConsultingPage() {
           <section
             key={phase.id}
             id={phase.id}
-            className={`relative scroll-mt-40 overflow-hidden px-5 py-24 sm:px-8 ${pi % 2 === 1 ? "bg-brand-50" : "bg-white"}`}
+            className={`relative scroll-mt-40 overflow-hidden px-5 py-20 sm:px-8 sm:py-24 ${pi % 2 === 1 ? "bg-brand-50" : "bg-white"}`}
           >
             <span
               aria-hidden="true"
@@ -51,11 +51,11 @@ export default function BusinessConsultingPage() {
               {phase.step}
             </span>
             <div className="relative mx-auto max-w-7xl">
-              <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+              <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
                 <div className="lg:col-span-5">
                   <Reveal variant="scale">
                     <div className="flex items-center gap-4">
-                      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/30">
+                      <span className="grid grid-cols-1 h-14 w-14 place-items-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/30">
                         <Icon className="h-6 w-6" />
                       </span>
                       <span className="rounded-full border border-brand-200 bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-brand-500">
@@ -82,7 +82,7 @@ export default function BusinessConsultingPage() {
                 </Reveal>
               </div>
 
-              <Stagger gap={0.08} className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <Stagger gap={0.08} className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 grid-cols-1">
                 {phase.items.map((item, i) => (
                   <StaggerItem key={item.title}>
                     <SpotlightCard className="group h-full rounded-3xl border border-brand-100 bg-white transition-[border-color,box-shadow] duration-500 hover:border-brand-300 hover:shadow-2xl hover:shadow-brand-900/10">
@@ -90,7 +90,7 @@ export default function BusinessConsultingPage() {
                         <span className="absolute right-6 top-6 font-display text-sm text-ink-700/25 transition-colors group-hover:text-brand-500">
                           {String(i + 1).padStart(2, "0")}
                         </span>
-                        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition-all duration-500 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-brand-600 group-hover:text-white">
+                        <span className="grid grid-cols-1 h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition-all duration-500 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-brand-600 group-hover:text-white">
                           <item.icon className="h-5 w-5" />
                         </span>
                         <h3 className="mt-6 text-xl font-bold text-ink-900">{item.title}</h3>
@@ -110,9 +110,9 @@ export default function BusinessConsultingPage() {
       <section className="px-5 pt-24 sm:px-8">
         <Reveal variant="scale" duration={1} className="on-dark relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-brand-600">
           <Aurora dark />
-          <div className="relative grid items-center gap-10 p-8 sm:p-14 lg:grid-cols-12">
+          <div className="relative grid items-center gap-10 p-8 sm:p-14 lg:grid-cols-12 grid-cols-1">
             <Reveal delay={200} variant="scale" className="lg:col-span-2">
-              <span className="grid h-24 w-24 place-items-center rounded-3xl bg-white text-brand-600 shadow-2xl">
+              <span className="grid grid-cols-1 h-24 w-24 place-items-center rounded-3xl bg-white text-brand-600 shadow-2xl">
                 <singlePointOfContact.icon className="h-10 w-10" />
               </span>
             </Reveal>

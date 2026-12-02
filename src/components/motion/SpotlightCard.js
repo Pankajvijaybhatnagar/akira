@@ -20,6 +20,7 @@ export default function SpotlightCard({ children, className = "", glow = "rgba(6
   const background = useMotionTemplate`radial-gradient(420px circle at ${mx}px ${my}px, ${glow}, transparent 70%)`;
 
   const onMove = (e) => {
+    if (e.pointerType !== "mouse") return;
     const r = ref.current.getBoundingClientRect();
     mx.set(e.clientX - r.left);
     my.set(e.clientY - r.top);
@@ -36,8 +37,8 @@ export default function SpotlightCard({ children, className = "", glow = "rgba(6
   return (
     <motion.div
       ref={ref}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
       style={tilt && !reduce ? { rotateX: rx, rotateY: ry, transformPerspective: 1000 } : undefined}
       className={`relative ${className}`}
     >

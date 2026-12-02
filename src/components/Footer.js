@@ -58,7 +58,7 @@ export default function Footer() {
       <div className="relative border-b border-white/10 bg-ink-900/60">
         <div className="mx-auto flex max-w-7xl flex-col items-start gap-6 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-white">
+            <span className="grid grid-cols-1 h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-white">
               <BellRing className="h-5 w-5" />
             </span>
             <div>
@@ -70,8 +70,8 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-5 pb-10 pt-16 sm:px-8">
-        <Reveal className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12">
+      <div className="relative mx-auto max-w-7xl px-5 pb-[max(2.5rem,calc(env(safe-area-inset-bottom)+1.5rem))] pt-16 sm:px-8">
+        <Reveal className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-12">
           <div className="sm:col-span-2 lg:col-span-4">
             <Logo variant="card" />
             <h3 className="mt-8 text-sm font-semibold uppercase tracking-widest text-white">Who we are</h3>
@@ -81,10 +81,10 @@ export default function Footer() {
               demand, and <strong className="text-white">contribute</strong> towards the development of the international
               economic society.
             </p>
-            <a href={`mailto:${site.email}`} className="mt-5 block font-semibold text-white hover:text-brand-300">
+            <a href={`mailto:${site.email}`} className="mt-4 inline-flex min-h-10 items-center break-all font-semibold text-white hover:text-brand-300">
               {site.email}
             </a>
-            <Link href="/about" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-300 hover:text-white">
+            <Link href="/about" className="mt-1 flex min-h-10 w-fit items-center gap-1 text-sm font-semibold text-brand-300 hover:text-white">
               Read more <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
@@ -93,10 +93,10 @@ export default function Footer() {
             <div key={col.title} className={`lg:col-span-2 ${i === 0 ? "lg:col-start-6" : ""}`}>
               <h3 className="text-sm font-semibold uppercase tracking-widest text-white">{col.title}</h3>
               <span className="mt-3 block h-0.5 w-8 rounded-full bg-brand-400" />
-              <ul className="mt-5 space-y-3">
+              <ul className="mt-4 space-y-1">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="group inline-flex items-center gap-1.5 transition-colors hover:text-white">
+                    <Link href={l.href} className="group inline-flex min-h-10 items-center gap-1.5 transition-colors hover:text-white">
                       <ChevronRight className="h-3.5 w-3.5 text-brand-400 transition-transform group-hover:translate-x-0.5" />
                       {l.label}
                     </Link>
@@ -108,11 +108,11 @@ export default function Footer() {
         </Reveal>
 
         <div className="mt-16 flex flex-col items-center justify-between gap-6 border-t border-white/10 pt-8 text-sm sm:flex-row">
-          <p>© {new Date().getFullYear()} {site.name}. All Rights Reserved.</p>
+          <p className="text-center">© {new Date().getFullYear()} {site.name}. All Rights Reserved.</p>
           <a
             href="#top"
             aria-label="Back to top"
-            className="grid h-10 w-10 place-items-center rounded-xl border border-white/15 transition-colors hover:border-white/40 hover:text-white"
+            className="grid grid-cols-1 h-11 w-11 place-items-center rounded-xl border border-white/15 transition-colors hover:border-white/40 hover:text-white"
           >
             <ArrowUp className="h-4 w-4" />
           </a>
@@ -122,7 +122,7 @@ export default function Footer() {
                 key={s.label}
                 href={s.href}
                 aria-label={s.label}
-                className="grid h-10 w-10 place-items-center rounded-full bg-white/5 transition-colors hover:bg-white hover:text-brand-600"
+                className="grid grid-cols-1 h-11 w-11 place-items-center rounded-full bg-white/5 transition-colors hover:bg-white hover:text-brand-600"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
                   <path d={s.path} />

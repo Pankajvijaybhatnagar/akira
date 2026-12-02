@@ -7,7 +7,7 @@ import Magnetic from "./motion/Magnetic";
 
 export default function CTA() {
   return (
-    <section className="px-5 py-24 sm:px-8">
+    <section className="px-5 py-20 sm:px-8 sm:py-24">
       <Reveal variant="scale" duration={1} className="on-dark relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-ink-800 px-6 py-16 text-center sm:px-16 sm:py-24">
         <div className="grid-pattern absolute inset-0" />
         <Aurora dark />

@@ -47,10 +47,13 @@ export default function GlobeVisual() {
             <span className="h-0.5 w-5 rounded-full bg-[#f07e1a]" /> Bilingual IT talent
           </li>
           <li className="flex items-center gap-2">
+            <span className="h-0.5 w-5 rounded-full bg-[#608cff]" /> Job opportunities &amp; skilling
+          </li>
+          <li className="flex items-center gap-2">
             <span className="h-0.5 w-5 rounded-full bg-brand-300" /> Market entry clients
           </li>
           <li className="flex items-center gap-2">
-            <span className="grid h-3 w-5 place-items-center">
+            <span className="grid grid-cols-1 h-3 w-5 place-items-center">
               <span className="h-2 w-2 rounded-full border-2 border-brand-600 bg-[#f07e1a]" />
             </span>
             Japan HQ · Kawasaki
@@ -83,7 +86,7 @@ function Chip({ className, delay, icon: Icon, title, sub, floatDelay = 0 }) {
         style={{ animationDelay: `${floatDelay}s` }}
       >
         <div className="flex items-center gap-3">
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-brand-600 text-white sm:h-9 sm:w-9">
+          <span className="grid grid-cols-1 h-8 w-8 place-items-center rounded-xl bg-brand-600 text-white sm:h-9 sm:w-9">
             <Icon className="h-4 w-4" />
           </span>
           <div>
