@@ -214,9 +214,23 @@ export const CANDIDATE_STATUSES = ["new", "screening", "shortlisted", "interview
  */
 export const listCandidates = (query = {}) => api("/v1/admin/candidates", { query: { limit: 15, ...query } });
 
+/** Every candidate matching the filters (pages of 100, capped) — for CSV export / "copy all". */
+export async function fetchAllCandidates(query = {}, maxPages = 20) {
+  const rows = [];
+  for (let page = 1; page <= maxPages; page++) {
+    const res = await listCandidates({ ...query, page, limit: 100 });
+    rows.push(...(res.data || []));
+    if (page >= (res.total_pages || 1)) break;
+  }
+  return rows;
+}
+
 export async function getCandidate(id) {
   const res = await api("/v1/admin/candidates", { query: { id } });
-  return res.data ?? res;
+  const d = res.data ?? res;
+  const row = Array.isArray(d) ? d[0] : d;
+  if (!row || !row.id) throw new ApiError(404, { message: "This candidate doesn't exist or was deleted." });
+  return row;
 }
 
 export async function getCandidateStats() {

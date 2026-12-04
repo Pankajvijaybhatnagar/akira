@@ -1,14 +1,15 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
-import { Search, X, ChevronLeft, ChevronRight, FileX, RotateCcw, Users, FileCheck2, UserPlus, Zap, Download } from "lucide-react";
+import { Search, X, ChevronLeft, ChevronRight, FileX, RotateCcw, Users, FileCheck2, UserPlus, Zap, Download, Copy, Check, Table2, FileSpreadsheet } from "lucide-react";
 import { useAuth } from "@/components/admin/AuthProvider";
 import { CandidateStatusBadge, Rating } from "@/components/admin/CandidateStatus";
 import { Avatar, Button, Card, EmptyState, Select, Skeleton, cx, timeAgo, useToast } from "@/components/admin/ui";
 import { OPTION_LABELS, optionLabel } from "@/lib/api-core";
-import { CANDIDATE_STATUSES, can, downloadCandidateResume, getCandidateStats, listCandidates, toEntries } from "@/lib/admin-api";
+import { CANDIDATE_STATUSES, can, downloadCandidateResume, fetchAllCandidates, getCandidateStats, listCandidates, toEntries } from "@/lib/admin-api";
+import { candidateToText, candidatesToTable, candidatesToText, copyText, downloadCandidatesCsv, normalizeCandidate } from "@/lib/candidate-format";
 
 const EASE = [0.22, 1, 0.36, 1];
 const LIMIT = 15;
@@ -20,6 +21,7 @@ const SORTS = [
   { value: "rating:desc", label: "Highest rated" },
   { value: "name:asc", label: "Name A–Z" },
 ];
+const plural = (n, word = "candidate") => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export default function CandidatesPage() {
   return (
@@ -51,6 +53,9 @@ function Candidates() {
   const [error, setError] = useState("");
   const [searchBox, setSearchBox] = useState(search);
   const [downloading, setDownloading] = useState(null);
+  const [selected, setSelected] = useState(() => new Map()); // id -> candidate, kept across pages
+  const [copiedId, setCopiedId] = useState(null);
+  const [exporting, setExporting] = useState(null);
 
   useEffect(() => {
     if (user && !can(user, "candidates")) router.replace("/admin");
@@ -61,17 +66,25 @@ function Candidates() {
       const next = new URLSearchParams(params.toString());
       for (const [k, v] of Object.entries(patch)) (v === "" || v == null ? next.delete(k) : next.set(k, String(v)));
       if (!("page" in patch)) next.delete("page");
-      router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+      const qs = next.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
     [params, pathname, router],
   );
 
   const [sortBy, sortDir] = sort.split(":");
+  const filters = { search, status, has_resume: hasResume, job_seeking_status: seeking, notice_period: notice, min_experience: minExp, sort_by: sortBy, sort_dir: sortDir };
+
+  const reqId = useRef(0);
   const load = useCallback(() => {
+    const id = ++reqId.current;
     setError("");
     return listCandidates({ search, status, has_resume: hasResume, job_seeking_status: seeking, notice_period: notice, min_experience: minExp, sort_by: sortBy, sort_dir: sortDir, page, limit: LIMIT })
-      .then(setData)
-      .catch((e) => setError(e.message));
+      .then((d) => {
+        if (id !== reqId.current) return; // a newer request already started (fast typing / clicking)
+        setData({ ...d, data: (d?.data || []).map(normalizeCandidate) });
+      })
+      .catch((e) => id === reqId.current && setError(e.message));
   }, [search, status, hasResume, seeking, notice, minExp, sortBy, sortDir, page]);
 
   useEffect(() => {
@@ -81,12 +94,23 @@ function Candidates() {
     getCandidateStats().then(setStats).catch(() => {});
   }, []);
 
-  useEffect(() => setSearchBox(search), [search]);
+  // Search box: only take the URL's value when it changed from outside (back button, Reset) — never while typing.
+  const pushedSearch = useRef(search);
   useEffect(() => {
-    if (searchBox === search) return;
-    const t = setTimeout(() => setParams({ search: searchBox }), 400);
+    if (search !== pushedSearch.current) {
+      pushedSearch.current = search;
+      setSearchBox(search);
+    }
+  }, [search]);
+  useEffect(() => {
+    const next = searchBox.trim();
+    if (next === pushedSearch.current) return;
+    const t = setTimeout(() => {
+      pushedSearch.current = next;
+      setParams({ search: next });
+    }, 400);
     return () => clearTimeout(t);
-  }, [searchBox, search, setParams]);
+  }, [searchBox, setParams]);
 
   const download = async (e, c) => {
     e.stopPropagation();
@@ -100,7 +124,67 @@ function Candidates() {
     }
   };
 
+  const copyOne = async (e, c) => {
+    e.stopPropagation();
+    try {
+      await copyText(candidateToText(c));
+      setCopiedId(c.id);
+      setTimeout(() => setCopiedId((x) => (x === c.id ? null : x)), 1800);
+      toast(`${c.name || "Candidate"}'s details copied`);
+    } catch (err) {
+      toast(err.message, "error");
+    }
+  };
+
+  const toggle = (c) =>
+    setSelected((m) => {
+      const next = new Map(m);
+      if (next.has(c.id)) next.delete(c.id);
+      else next.set(c.id, c);
+      return next;
+    });
+
+  /** kind: "text" (WhatsApp / email message) or "table" (paste into Excel / Google Sheets) */
+  const copyMany = async (list, kind) => {
+    if (!list.length) return;
+    try {
+      await copyText(kind === "table" ? candidatesToTable(list) : candidatesToText(list));
+      toast(kind === "table" ? `${plural(list.length)} copied as a table — paste into Excel or Google Sheets` : `${plural(list.length)} copied`);
+    } catch (err) {
+      toast(err.message, "error");
+    }
+  };
+
+  /** Everything matching the current filters, not just this page. */
+  const exportAll = async (kind) => {
+    setExporting(kind);
+    try {
+      const rows = (await fetchAllCandidates(filters)).map(normalizeCandidate);
+      if (!rows.length) return toast("No candidates to export", "error");
+      if (kind === "csv") {
+        downloadCandidatesCsv(rows);
+        toast(`Exported ${plural(rows.length)}`);
+      } else {
+        await copyMany(rows, "table");
+      }
+    } catch (err) {
+      toast(err.message, "error");
+    } finally {
+      setExporting(null);
+    }
+  };
+
   const items = data?.data || [];
+  const selectedList = [...selected.values()];
+  const allOnPage = items.length > 0 && items.every((c) => selected.has(c.id));
+  const togglePage = () =>
+    setSelected((m) => {
+      const next = new Map(m);
+      if (allOnPage) items.forEach((c) => next.delete(c.id));
+      else items.forEach((c) => next.set(c.id, c));
+      return next;
+    });
+
   const byStatus = Object.fromEntries(toEntries(stats?.by_status).map((e) => [e.key, e.count]));
   const filtersActive = search || hasResume || seeking || notice || minExp;
   const reset = () => {
@@ -110,9 +194,19 @@ function Candidates() {
 
   return (
     <div>
-      <div>
-        <h1 className="font-display text-3xl text-ink-900 sm:text-4xl">Candidates</h1>
-        <p className="mt-1 text-ink-700/70">Job seekers who signed up on the website, with their profiles and resumes.</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl text-ink-900 sm:text-4xl">Candidates</h1>
+          <p className="mt-1 text-ink-700/70">Job seekers who signed up on the website, with their profiles and resumes.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" loading={exporting === "table"} disabled={!data?.count || !!exporting} onClick={() => exportAll("table")} title="Copy every candidate matching the filters as a table for Excel / Google Sheets">
+            {exporting !== "table" && <Table2 className="h-4 w-4" />} Copy all as table
+          </Button>
+          <Button variant="secondary" loading={exporting === "csv"} disabled={!data?.count || !!exporting} onClick={() => exportAll("csv")} title="Download every candidate matching the filters">
+            {exporting !== "csv" && <FileSpreadsheet className="h-4 w-4" />} Export CSV
+          </Button>
+        </div>
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -127,7 +221,7 @@ function Candidates() {
         <div className="inline-flex gap-1 rounded-2xl border border-brand-100 bg-white p-1 shadow-sm">
           {["", ...CANDIDATE_STATUSES].map((s) => {
             const active = status === s;
-            const count = s ? byStatus[s] : stats?.total;
+            const count = s ? byStatus[s] ?? (stats ? 0 : undefined) : stats?.total;
             return (
               <button key={s || "all"} onClick={() => setParams({ status: s })} className={cx("relative flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition-colors", active ? "text-white" : "text-ink-700/70 hover:text-ink-900")}>
                 {active && <motion.span layoutId="cand-stage" className="absolute inset-0 rounded-xl bg-brand-600" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
@@ -185,21 +279,51 @@ function Candidates() {
         ) : !data ? (
           <div className="space-y-2 p-4">{Array.from({ length: 6 }, (_, k) => <Skeleton key={k} className="h-16 w-full" />)}</div>
         ) : items.length === 0 ? (
-          <EmptyState icon={Users} title="No candidates found" text={filtersActive || status ? "Try different filters." : "Candidates appear here once they sign up on the website."} action={(filtersActive || status) && <Button size="sm" variant="secondary" onClick={() => { reset(); setParams({ status: "" }); }}>Clear filters</Button>} />
+          <EmptyState icon={Users} title="No candidates found" text={filtersActive || status ? "Try different filters." : "Candidates appear here once they sign up on the website."} action={(filtersActive || status) && <Button size="sm" variant="secondary" onClick={() => { setSearchBox(""); setParams({ search: "", status: "", has_resume: "", job_seeking_status: "", notice_period: "", min_experience: "" }); }}>Clear filters</Button>} />
         ) : (
           <>
+            {/* selection / copy bar */}
+            <div className="flex flex-wrap items-center gap-3 border-b border-brand-100 bg-brand-50/40 px-5 py-2.5 text-sm">
+              <label className="flex cursor-pointer items-center gap-2 font-semibold text-ink-800">
+                <input type="checkbox" checked={allOnPage} onChange={togglePage} className="h-4 w-4 accent-brand-600" aria-label="Select all candidates on this page" />
+                Select page
+              </label>
+              {selected.size > 0 ? (
+                <>
+                  <span className="text-ink-700/70"><b className="text-ink-900">{selected.size}</b> selected</span>
+                  <div className="ml-auto flex flex-wrap gap-2">
+                    <Button size="sm" onClick={() => copyMany(selectedList, "text")} title="Readable text for WhatsApp or email"><Copy className="h-3.5 w-3.5" /> Copy details</Button>
+                    <Button size="sm" variant="secondary" onClick={() => copyMany(selectedList, "table")} title="Paste into Excel or Google Sheets"><Table2 className="h-3.5 w-3.5" /> Copy as table</Button>
+                    <Button size="sm" variant="secondary" onClick={() => { downloadCandidatesCsv(selectedList, "akira-candidates-selected"); toast(`Exported ${plural(selectedList.length)}`); }}><FileSpreadsheet className="h-3.5 w-3.5" /> CSV</Button>
+                    <Button size="sm" variant="ghost" onClick={() => setSelected(new Map())}><X className="h-3.5 w-3.5" /> Clear</Button>
+                  </div>
+                </>
+              ) : (
+                <span className="text-ink-700/55">Tick candidates to copy their details and send them on.</span>
+              )}
+            </div>
+
             <ul className="divide-y divide-brand-100">
               {items.map((c, i) => {
-                const skills = Array.isArray(c.skills) ? c.skills : [];
+                const skills = c.skills;
+                const isSel = selected.has(c.id);
                 return (
                   <motion.li key={c.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.025, ease: EASE }}>
                     <div
                       role="link"
                       tabIndex={0}
                       onClick={() => router.push(`/admin/candidates/${c.id}`)}
-                      onKeyDown={(e) => e.key === "Enter" && router.push(`/admin/candidates/${c.id}`)}
-                      className="flex cursor-pointer flex-wrap items-center gap-4 px-5 py-4 transition-colors hover:bg-brand-50/60 focus-visible:bg-brand-50 focus-visible:outline-none"
+                      onKeyDown={(e) => e.target === e.currentTarget && e.key === "Enter" && router.push(`/admin/candidates/${c.id}`)}
+                      className={cx("flex cursor-pointer flex-wrap items-center gap-4 px-5 py-4 transition-colors hover:bg-brand-50/60 focus-visible:bg-brand-50 focus-visible:outline-none", isSel && "bg-brand-50/70")}
                     >
+                      <input
+                        type="checkbox"
+                        checked={isSel}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={() => toggle(c)}
+                        className="h-4 w-4 shrink-0 cursor-pointer accent-brand-600"
+                        aria-label={`Select ${c.name || c.email}`}
+                      />
                       <Avatar name={c.name || c.email} image={c.avatar} size={44} />
                       <div className="min-w-0 flex-1 basis-56">
                         <p className="truncate font-semibold text-ink-900">{c.name || c.email}</p>
@@ -220,9 +344,12 @@ function Candidates() {
                         <p className="truncate text-xs text-ink-700/50">{c.notice_period ? `Notice: ${optionLabel("notice_period", c.notice_period)}` : ""}</p>
                       </div>
                       <div className="hidden xl:block"><Rating value={c.rating} size="h-3.5 w-3.5" /></div>
-                      <CandidateStatusBadge status={c.status || "new"} />
+                      <CandidateStatusBadge status={c.status} />
+                      <Button variant="secondary" size="icon" onClick={(e) => copyOne(e, c)} title="Copy details" aria-label={`Copy details of ${c.name || c.email}`}>
+                        {copiedId === c.id ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                      </Button>
                       {c.resume ? (
-                        <Button variant="secondary" size="sm" loading={downloading === c.id} onClick={(e) => download(e, c)} title={`Download ${c.resume.file_name}`} aria-label={`Download resume of ${c.name}`}>
+                        <Button variant="secondary" size="sm" loading={downloading === c.id} onClick={(e) => download(e, c)} title={`Download ${c.resume.file_name}`} aria-label={`Download resume of ${c.name || c.email}`}>
                           {downloading !== c.id && <Download className="h-3.5 w-3.5" />} <span className="hidden sm:inline">Resume</span>
                         </Button>
                       ) : (
@@ -235,7 +362,7 @@ function Candidates() {
               })}
             </ul>
             <div className="flex items-center justify-between border-t border-brand-100 px-4 py-3 text-sm">
-              <p className="text-ink-700/60"><b className="text-ink-900">{data.count}</b> candidate{data.count === 1 ? "" : "s"}</p>
+              <p className="text-ink-700/60"><b className="text-ink-900">{data.count ?? items.length}</b> candidate{(data.count ?? items.length) === 1 ? "" : "s"}</p>
               <div className="flex items-center gap-1">
                 <Button variant="secondary" size="icon" disabled={page <= 1} onClick={() => setParams({ page: page - 1 })} aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></Button>
                 <span className="px-2 tabular-nums text-ink-700/70">{page} / {data.total_pages || 1}</span>
