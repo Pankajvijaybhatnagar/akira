@@ -30,10 +30,71 @@ export function toBool(v) {
 
 /** Makes one candidate row safe to render: skills is always an array, rating a number or null. */
 export function normalizeCandidate(c) {
-  if (!c) return c;
-  const rating = c.rating == null || c.rating === "" ? null : Number(c.rating) || null;
+  if (!c || typeof c !== "object") return c;
+  const rating = c.rating == null || c.rating === "" ? null : Math.min(5, Math.max(0, Math.round(Number(c.rating)))) || null;
   const exp = c.total_experience == null || c.total_experience === "" ? null : Number(c.total_experience);
-  return { ...c, skills: toSkills(c.skills), rating, total_experience: Number.isFinite(exp) ? exp : null, status: c.status || "new" };
+  const completion = c.profile_completion == null || c.profile_completion === "" ? null : Number(c.profile_completion);
+  return {
+    ...c,
+    id: c.id ?? c.user_id,
+    skills: toSkills(c.skills),
+    rating,
+    total_experience: Number.isFinite(exp) ? exp : null,
+    profile_completion: Number.isFinite(completion) ? completion : null,
+    status: c.status || "new",
+    resume: toResume(c),
+  };
+}
+
+/** The resume as { file_name, mime_type, size, uploaded_at } or null, whatever shape the API used. */
+function toResume(c) {
+  const r = c.resume;
+  if (r && typeof r === "object") return r.file_name || r.name || r.path ? { ...r, file_name: r.file_name || r.name || String(r.path).split("/").pop() } : null;
+  if (typeof r === "string" && r.trim()) return { file_name: r.split("/").pop() };
+  const name = c.resume_file_name || c.resume_name || c.resume_original_name || (c.resume_path && String(c.resume_path).split("/").pop());
+  if (!name) return null;
+  return { file_name: name, mime_type: c.resume_mime_type || c.resume_mime, size: c.resume_size != null ? Number(c.resume_size) : undefined, uploaded_at: c.resume_uploaded_at };
+}
+
+/** Age in years from "YYYY-MM-DD", or null. */
+export function ageFrom(dob) {
+  const m = String(dob || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  const now = new Date();
+  let age = now.getFullYear() - +m[1];
+  if (now.getMonth() + 1 < +m[2] || (now.getMonth() + 1 === +m[2] && now.getDate() < +m[3])) age--;
+  return age > 0 && age < 120 ? age : null;
+}
+
+// ---------- remember the list the admin came from (instant open + previous / next) ----------
+const CACHE_KEY = "akira-admin-candidate-list";
+
+export function rememberCandidates(list) {
+  try {
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify(list.map((c) => ({ ...c, summary: c.summary ? String(c.summary).slice(0, 4000) : c.summary }))));
+  } catch {}
+}
+
+function readCache() {
+  try {
+    return JSON.parse(sessionStorage.getItem(CACHE_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+/** The row from the list page, so the profile can show straight away while it loads. */
+export function recallCandidate(id) {
+  const row = readCache().find((c) => String(c.id) === String(id));
+  return row ? normalizeCandidate(row) : null;
+}
+
+/** { prev, next, index, total } ids within the list the admin came from. */
+export function neighbours(id) {
+  const ids = readCache().map((c) => String(c.id));
+  const i = ids.indexOf(String(id));
+  if (i < 0) return { prev: null, next: null, index: -1, total: ids.length };
+  return { prev: ids[i - 1] ?? null, next: ids[i + 1] ?? null, index: i, total: ids.length };
 }
 
 /** "18 May 1994" from "1994-05-18". */

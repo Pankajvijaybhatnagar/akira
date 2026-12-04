@@ -225,13 +225,35 @@ export async function fetchAllCandidates(query = {}, maxPages = 20) {
   return rows;
 }
 
+const candidateId = (r) => r?.id ?? r?.user_id ?? r?.candidate_id;
+const sameId = (r, id) => r != null && candidateId(r) != null && String(candidateId(r)) === String(id);
+
+/**
+ * One candidate. The `?id=` call can come back as the row itself, `{ data: row }`, `{ data: [row] }`,
+ * or (on some servers) the whole list with the id ignored. Only the row whose id matches is accepted;
+ * otherwise the list is searched, so the profile always opens the right person.
+ */
 export async function getCandidate(id) {
-  const res = await api("/v1/admin/candidates", { query: { id } });
-  const d = res.data ?? res;
-  const row = Array.isArray(d) ? d[0] : d;
-  if (!row || !row.id) throw new ApiError(404, { message: "This candidate doesn't exist or was deleted." });
-  return row;
+  let firstError = null;
+  try {
+    const res = await api("/v1/admin/candidates", { query: { id } });
+    const d = res?.data ?? res?.candidate ?? res;
+    const rows = Array.isArray(d) ? d : [d, d?.candidate, d?.data].filter(Boolean);
+    const row = rows.find((r) => sameId(r, id));
+    if (row) return { ...row, id: candidateId(row) };
+  } catch (e) {
+    if (e.status === 401 || e.status === 403) throw e;
+    firstError = e;
+  }
+  // fallback: look through the list
+  const all = await fetchAllCandidates({ sort_by: "created_at", sort_dir: "desc" }, 30).catch(() => []);
+  const row = all.find((r) => sameId(r, id));
+  if (row) return { ...row, id: candidateId(row) };
+  throw firstError && firstError.status !== 404 ? firstError : new ApiError(404, { message: "This candidate doesn't exist or was deleted." });
 }
+
+/** The resume file itself, for an inline preview: { blob, name }. */
+export const fetchCandidateResume = (id) => client.fetchFile("/v1/admin/candidates", { id, view: 1 });
 
 export async function getCandidateStats() {
   const res = await api("/v1/admin/candidates", { query: { stats: 1 } });

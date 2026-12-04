@@ -9,7 +9,7 @@ import { CandidateStatusBadge, Rating } from "@/components/admin/CandidateStatus
 import { Avatar, Button, Card, EmptyState, Select, Skeleton, cx, timeAgo, useToast } from "@/components/admin/ui";
 import { OPTION_LABELS, optionLabel } from "@/lib/api-core";
 import { CANDIDATE_STATUSES, can, downloadCandidateResume, fetchAllCandidates, getCandidateStats, listCandidates, toEntries } from "@/lib/admin-api";
-import { candidateToText, candidatesToTable, candidatesToText, copyText, downloadCandidatesCsv, normalizeCandidate } from "@/lib/candidate-format";
+import { candidateToText, candidatesToTable, candidatesToText, copyText, downloadCandidatesCsv, normalizeCandidate, rememberCandidates } from "@/lib/candidate-format";
 
 const EASE = [0.22, 1, 0.36, 1];
 const LIMIT = 15;
@@ -82,7 +82,9 @@ function Candidates() {
     return listCandidates({ search, status, has_resume: hasResume, job_seeking_status: seeking, notice_period: notice, min_experience: minExp, sort_by: sortBy, sort_dir: sortDir, page, limit: LIMIT })
       .then((d) => {
         if (id !== reqId.current) return; // a newer request already started (fast typing / clicking)
-        setData({ ...d, data: (d?.data || []).map(normalizeCandidate) });
+        const rows = (Array.isArray(d?.data) ? d.data : Array.isArray(d) ? d : []).map(normalizeCandidate).filter((c) => c && c.id != null);
+        rememberCandidates(rows);
+        setData({ ...(Array.isArray(d) ? {} : d), data: rows });
       })
       .catch((e) => id === reqId.current && setError(e.message));
   }, [search, status, hasResume, seeking, notice, minExp, sortBy, sortDir, page]);
@@ -122,6 +124,13 @@ function Candidates() {
     } finally {
       setDownloading(null);
     }
+  };
+
+  /** Opens the profile; Ctrl/Cmd-click or middle-click opens it in a new tab. */
+  const openProfile = (e, c) => {
+    const href = `/admin/candidates/${encodeURIComponent(c.id)}`;
+    if (e.ctrlKey || e.metaKey || e.button === 1) window.open(href, "_blank");
+    else router.push(href);
   };
 
   const copyOne = async (e, c) => {
@@ -312,8 +321,9 @@ function Candidates() {
                     <div
                       role="link"
                       tabIndex={0}
-                      onClick={() => router.push(`/admin/candidates/${c.id}`)}
-                      onKeyDown={(e) => e.target === e.currentTarget && e.key === "Enter" && router.push(`/admin/candidates/${c.id}`)}
+                      onClick={(e) => openProfile(e, c)}
+                      onAuxClick={(e) => e.button === 1 && openProfile(e, c)}
+                      onKeyDown={(e) => e.target === e.currentTarget && e.key === "Enter" && openProfile(e, c)}
                       className={cx("flex cursor-pointer flex-wrap items-center gap-4 px-5 py-4 transition-colors hover:bg-brand-50/60 focus-visible:bg-brand-50 focus-visible:outline-none", isSel && "bg-brand-50/70")}
                     >
                       <input
