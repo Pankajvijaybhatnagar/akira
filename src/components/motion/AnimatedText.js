@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -133,7 +134,8 @@ export default function AnimatedText({ text, highlight = [], as = "h1", classNam
   return (
     <Tag className={className} initial={reduce ? false : "hidden"} variants={container} {...trigger} aria-label={text}>
       {tokens.map((t, i) => (
-        <span key={i} className="inline-block overflow-hidden pb-[0.12em] align-bottom" aria-hidden="true">
+        <Fragment key={i}>
+        <span className="inline-block overflow-hidden pb-[0.12em] align-bottom" aria-hidden="true">
           {cjk ? (
             <motion.span variants={word} className="inline-block">
               {t.parts.map((p, j) => (
@@ -150,8 +152,10 @@ export default function AnimatedText({ text, highlight = [], as = "h1", classNam
               {t.parts[0].text}
             </motion.span>
           )}
-          {t.space && i < tokens.length - 1 && " "}
         </span>
+        {/* the space goes between the word boxes: a space at the end of an inline-block is dropped by the browser */}
+        {t.space && i < tokens.length - 1 && " "}
+        </Fragment>
       ))}
     </Tag>
   );

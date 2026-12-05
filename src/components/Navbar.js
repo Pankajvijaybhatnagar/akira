@@ -51,8 +51,11 @@ export default function Navbar() {
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
-      className={`fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-[background-color,padding,box-shadow] duration-500 ${
-        solid ? "border-b border-brand-100 bg-white/90 py-3 shadow-lg shadow-brand-900/5 backdrop-blur-xl" : "py-6"
+      // top padding = space above the logo + the phone's notch / status bar (safe-area inset)
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,padding,box-shadow] duration-500 ${
+        solid
+          ? "border-b border-brand-100 bg-white/90 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] shadow-lg shadow-brand-900/5 backdrop-blur-xl"
+          : "pb-6 pt-[calc(1.5rem+env(safe-area-inset-top))]"
       }`}
     >
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-[max(1.25rem,env(safe-area-inset-left))] sm:px-8">
