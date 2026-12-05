@@ -130,11 +130,11 @@ export default function Navbar() {
         <div className="hidden items-center gap-2 lg:flex">
           <LanguageSwitcher />
           <Link
-            href="/candidate"
+            href="/login"
             aria-label={nav.candidates}
             title={nav.candidates}
             className={`inline-flex whitespace-nowrap items-center gap-1.5 rounded-full px-3.5 py-2.5 text-sm font-semibold transition-colors hover:bg-brand-50 hover:text-brand-600 ${
-              pathname.startsWith("/candidate") ? "text-brand-600" : "text-ink-800"
+              pathname.startsWith("/candidate") || pathname === "/login" ? "text-brand-600" : "text-ink-800"
             }`}
           >
             <UserRound className="h-4 w-4" /> <span className="hidden xl:inline">{nav.candidates}</span>
@@ -234,7 +234,7 @@ export default function Navbar() {
               ))}
               <motion.li variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }} className="space-y-2 pb-4 pt-2">
                 <Link
-                  href="/candidate"
+                  href="/login"
                   className="flex items-center justify-center gap-2 rounded-full border border-brand-200 px-5 py-3 font-semibold text-brand-600"
                 >
                   <UserRound className="h-4 w-4" /> {nav.candidateLogin}

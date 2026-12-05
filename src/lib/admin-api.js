@@ -5,12 +5,12 @@
  * the admin session uses its own token storage, separate from the candidate area.
  */
 
-import { API_URL, ApiError, GOOGLE_CLIENT_ID, makeClient, toDate } from "./api-core";
+import { API_URL, ApiError, GOOGLE_CLIENT_ID, SESSION_KEYS, clearSessions, makeClient, toDate, tokensOf } from "./api-core";
 
 export { API_URL, ApiError, GOOGLE_CLIENT_ID, toDate };
 
-const ADMIN_ROLES = ["admin", "superadmin"];
-const client = makeClient("akira-admin-tokens");
+export const ADMIN_ROLES = ["admin", "superadmin"];
+const client = makeClient(SESSION_KEYS.admin);
 const { saveTokens } = client;
 export const { api, hasSession } = client;
 
@@ -79,8 +79,16 @@ export async function getMe() {
 
 export async function logout() {
   await api("/v1/auth/logout", { method: "POST" }).catch(() => {});
-  saveTokens(null);
+  clearSessions();
 }
+
+/** Use a session started at /login (tokens from candidate-api's currentTokens()) for the admin panel. */
+export function adoptSession(tokens) {
+  if (tokens) saveTokens(tokens);
+}
+
+/** This session's tokens (to open the candidate area from the admin session). */
+export const currentTokens = () => tokensOf(client);
 
 /** Step 1: emails a reset code. */
 export const forgotPassword = (email) => api("/v1/auth/forgot-password", { method: "POST", body: { email: email.trim() } });

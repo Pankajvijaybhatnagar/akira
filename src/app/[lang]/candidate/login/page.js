@@ -1,13 +1,7 @@
-import CandidateAuth from "@/components/candidate/CandidateAuth";
-import { getDictionary } from "@/locales";
-import { pageMetadata } from "@/i18n/metadata";
+import { redirect } from "next/navigation";
 
-export async function generateMetadata({ params }) {
+// Old address: sign-in now lives at /login (shared with the admin panel).
+export default async function CandidateLoginRedirect({ params }) {
   const { lang } = await params;
-  const { meta } = getDictionary(lang).ui.candidate;
-  return pageMetadata(lang, "/candidate/login", { title: meta.loginTitle, description: meta.loginDescription });
-}
-
-export default function CandidateLoginPage() {
-  return <CandidateAuth initialMode="login" />;
+  redirect(`/${lang}/login`);
 }

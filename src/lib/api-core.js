@@ -33,6 +33,16 @@ const NO_REFRESH = [
   "/v1/auth/refresh-token", "/v1/auth/logout", "/v1/auth/forgot-password", "/v1/auth/update-password", "/v1/contact",
 ];
 
+// Token storage of each area. One sign-in at /login can fill both (an admin may use either area).
+export const SESSION_KEYS = { admin: "akira-admin-tokens", candidate: "akira-candidate-tokens" };
+
+/** Forget every stored session in this browser (signing out of one area signs out of both). */
+export function clearSessions() {
+  try {
+    Object.values(SESSION_KEYS).forEach((k) => localStorage.removeItem(k));
+  } catch {}
+}
+
 /** A client with its own token storage (admin and candidate sessions are kept apart). */
 export function makeClient(storageKey) {
   function readTokens() {
@@ -154,6 +164,12 @@ export function makeClient(storageKey) {
   }
 
   return { api, readTokens, saveTokens, hasSession, fetchFile, downloadFile, openFile };
+}
+
+/** The tokens one client holds, in the shape saveTokens() takes (to hand a session to another client). */
+export function tokensOf(client) {
+  const { access, refresh } = client.readTokens();
+  return access ? { access_token: access, refresh_token: refresh } : null;
 }
 
 /** Human-readable file size. */

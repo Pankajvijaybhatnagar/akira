@@ -1,27 +1,50 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "@/components/LocaleLink";
 import { AnimatePresence, motion } from "motion/react";
-import { Mail, Lock, User, Eye, EyeOff, ArrowRight, ArrowLeft, CheckCircle2, KeyRound, FileText, Briefcase, Globe2, MailCheck } from "lucide-react";
+import { Mail, Lock, User, Eye, EyeOff, ArrowRight, ArrowLeft, CheckCircle2, KeyRound, FileText, Briefcase, Globe2, MailCheck, ShieldCheck, UserRound, LogOut } from "lucide-react";
 import GoogleSignInButton from "@/components/admin/GoogleSignInButton";
-import { Button } from "@/components/admin/ui";
-import { forgotPassword, hasSession, isUnverified, login, loginWithGoogle, register, resetPassword, sendOtp, verifyOtp } from "@/lib/candidate-api";
+import { Avatar, Button } from "@/components/admin/ui";
+import {
+  adoptSession,
+  currentTokens,
+  forgotPassword,
+  hasSession,
+  isUnverified,
+  login,
+  loginWithGoogle,
+  logout,
+  register,
+  resetPassword,
+  sendOtp,
+  verifyOtp,
+} from "@/lib/candidate-api";
+import * as admin from "@/lib/admin-api";
 import { useLocale, useLocalePath, useT } from "@/i18n/LocaleProvider";
 import { fmt } from "@/i18n/format";
 
 const EASE = [0.22, 1, 0.36, 1];
 const slide = { initial: { opacity: 0, x: 16 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -16 }, transition: { duration: 0.3 } };
 
-/** Candidate sign in / sign up. `initialMode`: "login" | "register". */
+/*
+ * The one sign-in page (/login) for candidates and the Akira team. `initialMode`: "login" | "register".
+ * After sign-in the account's role decides where it goes:
+ *   user              -> candidate dashboard, straight away
+ *   admin, superadmin -> a choice: admin panel or candidate area (or straight to ?next=/admin… when the
+ *                        admin panel sent them here)
+ */
 export default function CandidateAuth({ initialMode = "login" }) {
   const router = useRouter();
   const t = useT().candidate.auth;
   const lang = useLocale();
   const href = useLocalePath();
   const dashboard = href("/candidate");
-  const [mode, setMode] = useState(initialMode); // login | register | verify | forgot | reset | done
+  const [mode, setMode] = useState(initialMode); // login | register | verify | forgot | reset | done | choose
+  const [checking, setChecking] = useState(true); // looking for an existing session before showing the form
+  const [user, setUser] = useState(null); // signed-in admin, for the chooser
+  const nextRef = useRef(null); // "/admin/…" when the admin panel sent the visitor here
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,15 +56,60 @@ export default function CandidateAuth({ initialMode = "login" }) {
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
 
-  useEffect(() => {
-    if (hasSession()) router.replace(dashboard);
-  }, [router, dashboard]);
-
   const go = (m) => {
     setError("");
     setOtp("");
     setMode(m);
   };
+
+  /** Send a signed-in account where its role belongs. */
+  const route = (u) => {
+    if (!admin.isAdmin(u)) return router.replace(dashboard);
+    admin.adoptSession(currentTokens()); // the same sign-in opens the admin panel
+    if (nextRef.current) return router.replace(nextRef.current);
+    setUser(u);
+    go("choose");
+  };
+
+  // Already signed in? Skip the form.
+  useEffect(() => {
+    const next = new URLSearchParams(window.location.search).get("next");
+    nextRef.current = next && /^\/admin(\/[\w\-/]*)?$/.test(next) ? next : null;
+    let alive = true;
+    (async () => {
+      const staff = admin.hasSession() ? await admin.getMe().catch(() => null) : null;
+      if (!alive) return;
+      if (staff) {
+        route(staff);
+        setChecking(false);
+      } else if (hasSession()) router.replace(dashboard);
+      else setChecking(false);
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on arrival
+  }, []);
+
+  const openAdmin = () => {
+    setBusy("admin");
+    if (!admin.hasSession()) admin.adoptSession(currentTokens());
+    router.push("/admin");
+  };
+
+  const openCandidate = () => {
+    setBusy("candidate");
+    if (!hasSession()) adoptSession(admin.currentTokens());
+    router.push(dashboard);
+  };
+
+  const onSignOut = () =>
+    attempt("signout", async () => {
+      await (hasSession() ? logout() : admin.logout());
+      setUser(null);
+      setPassword("");
+      go("login");
+    });
 
   const attempt = async (key, fn) => {
     setError("");
@@ -55,10 +123,7 @@ export default function CandidateAuth({ initialMode = "login" }) {
     }
   };
 
-  const finishLogin = async () => {
-    await login(email, password);
-    router.replace(dashboard);
-  };
+  const finishLogin = async () => route(await login(email, password));
 
   const onLogin = (e) => {
     e.preventDefault();
@@ -124,8 +189,7 @@ export default function CandidateAuth({ initialMode = "login" }) {
 
   const onGoogle = (credential) =>
     attempt("google", async () => {
-      await loginWithGoogle(credential);
-      router.replace(dashboard);
+      route(await loginWithGoogle(credential));
     });
 
   return (
@@ -155,7 +219,45 @@ export default function CandidateAuth({ initialMode = "login" }) {
         {/* card */}
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.1 }} className="rounded-[2rem] border border-brand-100 bg-white p-7 shadow-2xl shadow-brand-900/10 sm:p-9">
           <AnimatePresence mode="wait">
-            {(mode === "login" || mode === "register") && (
+            {checking && (
+              <motion.div key="checking" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex min-h-[22rem] flex-col items-center justify-center gap-4 text-sm font-medium text-ink-700/60" role="status">
+                <span className="h-8 w-8 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" />
+                {t.checking}
+              </motion.div>
+            )}
+
+            {!checking && mode === "choose" && user && (
+              <motion.div key="choose" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease: EASE }}>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f07e1a]">{t.chooseEyebrow}</p>
+                <h2 className="mt-2 font-display text-3xl text-ink-900">{t.chooseTitle}</h2>
+                <p className="mt-1 text-sm text-ink-700/65">{t.chooseText}</p>
+
+                <div className="mt-6 flex items-center gap-3 rounded-2xl bg-brand-50 p-3">
+                  <Avatar name={user.name || user.email} image={user.avatar} size={44} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-700/50">{t.signedInAs}</p>
+                    <p className="truncate text-sm font-semibold text-ink-900">{user.name || user.email}</p>
+                    {user.name && <p className="truncate text-xs text-ink-700/60">{user.email}</p>}
+                  </div>
+                  <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-brand-600 ring-1 ring-brand-100">{t.roles?.[user.role] || user.role}</span>
+                </div>
+
+                <div className="mt-5 space-y-3">
+                  <Choice icon={ShieldCheck} title={t.adminPanel} text={t.adminPanelText} onClick={openAdmin} loading={busy === "admin"} disabled={!!busy} primary />
+                  <Choice icon={UserRound} title={t.candidateArea} text={t.candidateAreaText} onClick={openCandidate} loading={busy === "candidate"} disabled={!!busy} />
+                </div>
+
+                <ErrorText error={error} />
+                <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-ink-700/55">
+                  {t.notYou}
+                  <button type="button" onClick={onSignOut} disabled={!!busy} className="inline-flex items-center gap-1 font-semibold text-brand-500 hover:text-brand-700 disabled:opacity-50">
+                    <LogOut className="h-3.5 w-3.5" /> {t.signOut}
+                  </button>
+                </p>
+              </motion.div>
+            )}
+
+            {!checking && (mode === "login" || mode === "register") && (
               <motion.div key={mode} {...slide}>
                 <div className="mb-6 grid grid-cols-2 rounded-xl bg-brand-50 p-1 text-sm font-semibold">
                   {["login", "register"].map((m) => (
@@ -204,6 +306,7 @@ export default function CandidateAuth({ initialMode = "login" }) {
                     {mode === "login" ? t.signIn : t.createAccount} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </Button>
                 </form>
+                {mode === "login" && <p className="mt-5 text-center text-xs text-ink-700/50">{t.teamNote}</p>}
                 {mode === "register" && (
                   <p className="mt-4 text-center text-xs text-ink-700/50">
                     {t.agreeStart} <Link href="/privacy-policy" className="underline">{t.privacyPolicy}</Link>
@@ -213,7 +316,7 @@ export default function CandidateAuth({ initialMode = "login" }) {
               </motion.div>
             )}
 
-            {mode === "verify" && (
+            {!checking && mode === "verify" && (
               <motion.div key="verify" {...slide}>
                 <BackLink onClick={() => go("login")} label={t.backToSignIn} />
                 <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-brand-600"><MailCheck className="h-7 w-7" /></span>
@@ -230,7 +333,7 @@ export default function CandidateAuth({ initialMode = "login" }) {
               </motion.div>
             )}
 
-            {mode === "forgot" && (
+            {!checking && mode === "forgot" && (
               <motion.div key="forgot" {...slide}>
                 <BackLink onClick={() => go("login")} label={t.backToSignIn} />
                 <h2 className="font-display text-3xl text-ink-900">{t.resetTitle}</h2>
@@ -243,7 +346,7 @@ export default function CandidateAuth({ initialMode = "login" }) {
               </motion.div>
             )}
 
-            {mode === "reset" && (
+            {!checking && mode === "reset" && (
               <motion.div key="reset" {...slide}>
                 <BackLink onClick={() => go("forgot")} label={t.changeEmail} />
                 <h2 className="font-display text-3xl text-ink-900">{t.enterCode}</h2>
@@ -258,7 +361,7 @@ export default function CandidateAuth({ initialMode = "login" }) {
               </motion.div>
             )}
 
-            {mode === "done" && (
+            {!checking && mode === "done" && (
               <motion.div key="done" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="py-6 text-center">
                 <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-emerald-600"><CheckCircle2 className="h-8 w-8" /></span>
                 <h2 className="mt-5 font-display text-3xl text-ink-900">{t.updatedTitle}</h2>
@@ -270,6 +373,34 @@ export default function CandidateAuth({ initialMode = "login" }) {
         </motion.div>
       </div>
     </section>
+  );
+}
+
+function Choice({ icon: Icon, title, text, onClick, loading, disabled, primary }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={`group flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 disabled:cursor-not-allowed disabled:opacity-60 ${
+        primary
+          ? "border-brand-600 bg-brand-600 text-white shadow-lg shadow-brand-600/25 hover:bg-brand-700"
+          : "border-brand-100 bg-white text-ink-900 hover:border-brand-300 hover:shadow-md"
+      }`}
+    >
+      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${primary ? "bg-white/15" : "bg-brand-50 text-brand-600"}`}>
+        <Icon className="h-5 w-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{title}</span>
+        <span className={`block text-xs ${primary ? "text-white/75" : "text-ink-700/60"}`}>{text}</span>
+      </span>
+      {loading ? (
+        <span className={`h-4 w-4 shrink-0 animate-spin rounded-full border-2 ${primary ? "border-white/30 border-t-white" : "border-brand-200 border-t-brand-600"}`} />
+      ) : (
+        <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
+      )}
+    </button>
   );
 }
 

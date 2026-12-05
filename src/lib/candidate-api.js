@@ -5,9 +5,9 @@
  * See "Akira API Reference.md" → Auth, Candidate profile, Resume.
  */
 
-import { ApiError, makeClient } from "./api-core";
+import { ApiError, SESSION_KEYS, clearSessions, makeClient, tokensOf } from "./api-core";
 
-const client = makeClient("akira-candidate-tokens");
+const client = makeClient(SESSION_KEYS.candidate);
 const { api, saveTokens } = client;
 export const { hasSession } = client;
 
@@ -35,7 +35,15 @@ export async function loginWithGoogle(idToken) {
 
 export async function logout() {
   await api("/v1/auth/logout", { method: "POST" }).catch(() => {});
-  saveTokens(null);
+  clearSessions();
+}
+
+/** This session's tokens, e.g. to open the admin panel after signing in at /login. */
+export const currentTokens = () => tokensOf(client);
+
+/** Use a session started elsewhere (an admin opening the candidate area). */
+export function adoptSession(tokens) {
+  if (tokens) saveTokens(tokens);
 }
 
 export const forgotPassword = (email) => api("/v1/auth/forgot-password", { method: "POST", body: { email: email.trim() } });

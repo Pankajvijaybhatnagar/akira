@@ -28,7 +28,7 @@ export default function PanelLayout({ children }) {
   const [newCount, setNewCount] = useState(0);
 
   useEffect(() => {
-    if (!loading && !user) router.replace("/admin/login");
+    if (!loading && !user) router.replace("/login?next=/admin");
   }, [loading, user, router]);
 
   const canContact = can(user, "contact");
@@ -68,7 +68,7 @@ export default function PanelLayout({ children }) {
 
   const onLogout = async () => {
     await logout();
-    router.replace("/admin/login");
+    router.replace("/login?next=/admin");
   };
 
   const sidebar = (

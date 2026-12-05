@@ -27,7 +27,7 @@ export default function CandidateDashboard() {
   const F = t.fields;
   const lang = useLocale();
   const href = useLocalePath();
-  const loginPath = href("/candidate/login");
+  const loginPath = href("/login");
   const [profile, setProfile] = useState(null);
   const [options, setOptions] = useState({});
   const [error, setError] = useState("");
@@ -396,7 +396,7 @@ function PasswordForm({ email, t }) {
       {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       <Button type="submit" variant="secondary" className="w-full" loading={busy}>{t.submit}</Button>
       <p className="text-center text-xs text-ink-700/50">
-        {t.googleStart} <Link href="/candidate/login" onClick={() => logout()} className="font-semibold text-brand-500">{t.googleLink}</Link> {t.googleEnd}
+        {t.googleStart} <Link href="/login" onClick={() => logout()} className="font-semibold text-brand-500">{t.googleLink}</Link> {t.googleEnd}
       </p>
     </form>
   );

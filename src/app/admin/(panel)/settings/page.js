@@ -28,7 +28,7 @@ export default function SettingsPage() {
 
   const signOut = async () => {
     await logout();
-    router.replace("/admin/login");
+    router.replace("/login?next=/admin");
   };
 
   const onSaveProfile = async (e) => {
