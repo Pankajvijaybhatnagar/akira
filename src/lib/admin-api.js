@@ -119,6 +119,17 @@ export const submitContact = (fields) =>
   api("/v1/contact", { method: "POST", body: { ...fields, page_url: typeof location !== "undefined" ? location.href : undefined } });
 
 // =====================================================================
+// NEWSLETTER (public website)
+// =====================================================================
+
+/** 201 new, 200 reactivated, 409 already subscribed (ApiError.status), 400 bad email. The token in the reply is ignored. */
+export const subscribeNewsletter = (email) => api("/v1/newsletter-subscribe", { method: "POST", body: { email: email.trim() } });
+
+/** From the link in a newsletter email: /unsubscribe?email=…&token=… (404 not subscribed, 400 bad token). */
+export const unsubscribeNewsletter = (email, token) =>
+  api("/v1/newsletter-unsubscribe", { method: "POST", body: { email: email.trim(), token: String(token).trim() } });
+
+// =====================================================================
 // CONTACT MESSAGES (admin, access key "contact")
 // =====================================================================
 
@@ -187,6 +198,7 @@ export const ACCESS_KEYS = [
   { key: "users-create", label: "Add users" },
   { key: "users-edit", label: "Edit users" },
   { key: "users-delete", label: "Delete users" },
+  { key: "subscribers", label: "Newsletter subscribers" },
 ];
 
 /** query: { search, role, is_verified, page, limit, ...any column } */
@@ -209,6 +221,27 @@ export async function listAssignees() {
     return [];
   }
 }
+
+// =====================================================================
+// NEWSLETTER SUBSCRIBERS (admin, access key "subscribers")
+// =====================================================================
+
+/**
+ * query: { page, limit, search (partial email), is_active (1 | 0, omit for all) }
+ * -> { total_entries (whole table), count (matching), total_pages, page, data: [{ id, email, is_active, subscribed_at, token }] }
+ */
+export const listSubscribers = (query = {}) => api("/v1/admin/newsletter-subscribers", { query: { limit: 15, ...query } });
+
+/** 201 added, 200 reactivated, 409 already subscribed. */
+export const addSubscriber = (email, isActive = true) =>
+  api("/v1/admin/newsletter-subscribers", { method: "POST", body: { email: email.trim(), is_active: isActive ? 1 : 0 } });
+
+/** Only is_active can change; to change an address, delete it and add the new one. */
+export const setSubscriberActive = (id, isActive) =>
+  api("/v1/admin/newsletter-subscribers", { method: "PUT", body: { id, is_active: isActive ? 1 : 0 } });
+
+/** Permanent. Deactivating is usually better (keeps the record that they unsubscribed). */
+export const deleteSubscriber = (id) => api("/v1/admin/newsletter-subscribers", { method: "DELETE", body: { id } });
 
 // =====================================================================
 // CANDIDATES (admin, access key "candidates")

@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { LayoutDashboard, Inbox, Users, Briefcase, Settings, LogOut, Menu, X, Search, ExternalLink, ChevronDown, Database } from "lucide-react";
+import { LayoutDashboard, Inbox, Users, Briefcase, Mail, Settings, LogOut, Menu, X, Search, ExternalLink, ChevronDown, Database } from "lucide-react";
 import { useAuth } from "@/components/admin/AuthProvider";
 import { Avatar, cx } from "@/components/admin/ui";
 import { API_URL, can, getContactStats, toEntries } from "@/lib/admin-api";
@@ -17,6 +17,7 @@ const NAV = [
   { href: "/admin/messages", label: "Messages", icon: Inbox, badge: true, access: "contact" },
   { href: "/admin/candidates", label: "Candidates", icon: Briefcase, access: "candidates" },
   { href: "/admin/users", label: "Users", icon: Users, access: "users-view" },
+  { href: "/admin/newsletter", label: "Newsletter", icon: Mail, access: "subscribers" },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
