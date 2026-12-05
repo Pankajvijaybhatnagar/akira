@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, X, ArrowUpRight, ChevronDown, UserRound } from "lucide-react";
+import Link from "./LocaleLink";
 import Logo from "./Logo";
+import LanguageSwitcher from "./LanguageSwitcher";
 import Magnetic from "./motion/Magnetic";
-import { navLinks } from "@/data/site";
+import { useT } from "@/i18n/LocaleProvider";
+import { fmt } from "@/i18n/format";
+import { stripLocale } from "@/i18n/config";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -16,7 +19,10 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(null);
   const [hovered, setHovered] = useState(null);
-  const pathname = usePathname();
+  const fullPath = usePathname();
+  const pathname = stripLocale(fullPath); // "/ja/about" -> "/about"
+  const { nav } = useT();
+  const navLinks = nav.links;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -29,7 +35,7 @@ export default function Navbar() {
     setOpen(false);
     setExpanded(null);
     setHovered(null);
-  }, [pathname]);
+  }, [fullPath]);
 
   // lock page scroll behind the mobile menu
   useEffect(() => {
@@ -60,7 +66,7 @@ export default function Navbar() {
                 <Link
                   href={link.href}
                   onFocus={() => setHovered(link.href)}
-                  className={`relative z-10 flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                  className={`relative z-10 flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-colors xl:px-4 ${
                     active ? "text-brand-600" : "text-ink-700/80 hover:text-brand-600"
                   }`}
                 >
@@ -119,31 +125,36 @@ export default function Navbar() {
         </ul>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <LanguageSwitcher />
           <Link
             href="/candidate"
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-sm font-semibold transition-colors hover:bg-brand-50 hover:text-brand-600 ${
+            aria-label={nav.candidates}
+            title={nav.candidates}
+            className={`inline-flex whitespace-nowrap items-center gap-1.5 rounded-full px-3.5 py-2.5 text-sm font-semibold transition-colors hover:bg-brand-50 hover:text-brand-600 ${
               pathname.startsWith("/candidate") ? "text-brand-600" : "text-ink-800"
             }`}
           >
-            <UserRound className="h-4 w-4" /> Candidates
+            <UserRound className="h-4 w-4" /> <span className="hidden xl:inline">{nav.candidates}</span>
           </Link>
           <Magnetic>
             <Link
               href="/contact"
-              className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition-colors hover:bg-brand-700"
+              className="group relative inline-flex items-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition-colors hover:bg-brand-700"
             >
               <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-              Get in touch
+              {nav.getInTouch}
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
           </Magnetic>
         </div>
 
+        <div className="flex items-center gap-2 lg:hidden">
+        <LanguageSwitcher />
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={() => setOpen((v) => !v)}
           className="grid grid-cols-1 h-11 w-11 place-items-center rounded-full border border-brand-200 bg-white/70 text-ink-900 lg:hidden"
-          aria-label={open ? "Close menu" : "Open menu"}
+          aria-label={open ? nav.closeMenu : nav.openMenu}
           aria-expanded={open}
         >
           <AnimatePresence mode="wait" initial={false}>
@@ -158,6 +169,7 @@ export default function Navbar() {
             </motion.span>
           </AnimatePresence>
         </motion.button>
+        </div>
       </nav>
 
       <AnimatePresence>
@@ -190,7 +202,7 @@ export default function Navbar() {
                       <button
                         onClick={() => setExpanded((v) => (v === link.href ? null : link.href))}
                         className="grid grid-cols-1 h-11 w-11 place-items-center rounded-xl text-ink-700 hover:bg-brand-50"
-                        aria-label={`Show ${link.label} pages`}
+                        aria-label={fmt(nav.showPages, { label: link.label })}
                         aria-expanded={expanded === link.href}
                       >
                         <ChevronDown className={`h-4 w-4 transition-transform ${expanded === link.href ? "rotate-180" : ""}`} />
@@ -222,13 +234,13 @@ export default function Navbar() {
                   href="/candidate"
                   className="flex items-center justify-center gap-2 rounded-full border border-brand-200 px-5 py-3 font-semibold text-brand-600"
                 >
-                  <UserRound className="h-4 w-4" /> Candidate login
+                  <UserRound className="h-4 w-4" /> {nav.candidateLogin}
                 </Link>
                 <Link
                   href="/contact"
                   className="flex items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-3 font-semibold text-white"
                 >
-                  Get in touch <ArrowUpRight className="h-4 w-4" />
+                  {nav.getInTouch} <ArrowUpRight className="h-4 w-4" />
                 </Link>
               </motion.li>
             </motion.ul>

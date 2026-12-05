@@ -2,12 +2,15 @@
 
 import { motion } from "motion/react";
 import { Search, Rocket, ChartLine } from "lucide-react";
+import { useT } from "@/i18n/LocaleProvider";
+import { fmt } from "@/i18n/format";
 
 const EASE = [0.22, 1, 0.36, 1];
 const icons = { analysis: Search, launch: Rocket, "ramp-up": ChartLine };
 
 // Business Consulting hero card: the three phases light up one after another.
 export default function JourneyCard({ phases }) {
+  const t = useT().journey;
   return (
     <div className="relative mx-auto w-full max-w-md">
       <div className="absolute -inset-6 rounded-[2.5rem] bg-brand-200/40 blur-2xl" />
@@ -17,7 +20,7 @@ export default function JourneyCard({ phases }) {
           animate={{ scale: [1, 1.3, 1] }}
           transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
         />
-        <p className="relative text-xs font-semibold uppercase tracking-[0.25em] text-brand-300">Your growth journey</p>
+        <p className="relative text-xs font-semibold uppercase tracking-[0.25em] text-brand-300">{t.title}</p>
         <ol className="relative mt-8 space-y-6">
           {phases.map((p, i) => {
             const Icon = icons[p.id];
@@ -47,7 +50,7 @@ export default function JourneyCard({ phases }) {
                 <div>
                   <p className="font-display text-xl text-white">{p.title}</p>
                   <p className="text-sm text-white/55">
-                    {p.count} services · {p.tagline}
+                    {fmt(t.services, { count: p.count })} · {p.tagline}
                   </p>
                 </div>
               </motion.li>

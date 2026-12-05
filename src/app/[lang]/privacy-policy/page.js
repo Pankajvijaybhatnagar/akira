@@ -1,47 +1,57 @@
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
+import { getDictionary } from "@/locales";
+import { pageMetadata } from "@/i18n/metadata";
 
-export const metadata = {
-  title: "Privacy Policy",
-  description: "How Akira Consulting collects, uses and protects your personal information.",
-};
+export async function generateMetadata({ params }) {
+  const { lang } = await params;
+  const { privacy } = getDictionary(lang);
+  return pageMetadata(lang, "/privacy-policy", privacy.meta);
+}
 
-// NOTE: placeholder text — replace with the company's approved privacy policy.
-const sections = [
-  {
-    title: "Information we collect",
-    text: "We collect information you provide to us directly, such as your name, email address, phone number, company and any details you share through our contact or newsletter forms, or when you apply as a candidate.",
-  },
-  {
-    title: "How we use your information",
-    text: "We use your information to respond to enquiries, provide our business and HR consulting services, match candidates with suitable opportunities, and send updates you have asked to receive.",
-  },
-  {
-    title: "Sharing your information",
-    text: "We do not sell your personal information. Candidate information is shared with prospective employers only as part of the recruitment process and with your knowledge.",
-  },
-  {
-    title: "Data security",
-    text: "We take reasonable measures to protect your personal information from loss, misuse and unauthorised access.",
-  },
-  {
-    title: "Your rights",
-    text: "You may request access to, correction of, or deletion of your personal information at any time by contacting us.",
-  },
-];
+// Text: src/locales/<lang>/privacy.js
+export default async function PrivacyPage({ params }) {
+  const { lang } = await params;
+  const { privacy } = getDictionary(lang);
+  const { hero, sections, signature } = privacy;
 
-export default function PrivacyPage() {
   return (
     <>
-      <PageHero eyebrow="Information" title="Privacy Policy" highlight={["Policy"]} />
+      <PageHero eyebrow={hero.eyebrow} title={hero.title} highlight={hero.highlight} text={hero.text} />
       <section className="px-5 py-20 sm:px-8">
         <div className="mx-auto max-w-3xl space-y-10">
           {sections.map((s) => (
             <Reveal key={s.title}>
               <h2 className="font-display text-2xl text-ink-900">{s.title}</h2>
-              <p className="mt-3 text-lg leading-relaxed text-ink-700/80">{s.text}</p>
+              {s.text && <p className="mt-3 text-lg leading-relaxed text-ink-700/80">{s.text}</p>}
+              {s.list?.length > 0 && (
+                <ul className="mt-3 list-disc space-y-1.5 pl-6 text-lg leading-relaxed text-ink-700/80 marker:text-brand-400">
+                  {s.list.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
+              {s.after && <p className="mt-3 text-lg leading-relaxed text-ink-700/80">{s.after}</p>}
             </Reveal>
           ))}
+
+          {signature?.length > 0 && (
+            <Reveal>
+              <address className="border-t border-brand-100 pt-8 not-italic leading-relaxed text-ink-700/80">
+                {signature.map((line) =>
+                  /^https?:\/\//.test(line) ? (
+                    <a key={line} href={line} className="block text-brand-600 underline-offset-4 hover:underline">
+                      {line}
+                    </a>
+                  ) : (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  )
+                )}
+              </address>
+            </Reveal>
+          )}
         </div>
       </section>
     </>

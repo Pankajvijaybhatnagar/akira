@@ -4,7 +4,7 @@ const palette = ["from-brand-500 to-brand-700", "from-ink-700 to-ink-950", "from
 
 export default function Avatar({ name, photo, size = 56, className = "" }) {
   const initials = name
-    .split(" ")
+    .split(/[\s・]+/) // "Ajay Narula" -> AN, "アジェイ・ナルラ" -> アナ
     .map((w) => w[0])
     .slice(0, 2)
     .join("")

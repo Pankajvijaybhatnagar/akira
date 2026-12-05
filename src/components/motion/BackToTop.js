@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "motion/react";
 import { ArrowUp } from "lucide-react";
+import { useT } from "@/i18n/LocaleProvider";
 
 // Floating button with a ring that fills as you scroll down the page.
 export default function BackToTop() {
   const { scrollYProgress } = useScroll();
   const [show, setShow] = useState(false);
+  const label = useT().common?.backToTop || "Back to top";
   useMotionValueEvent(scrollYProgress, "change", (v) => setShow(v > 0.12));
 
   return (
@@ -20,7 +22,7 @@ export default function BackToTop() {
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.92 }}
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          aria-label="Back to top"
+          aria-label={label}
           className="fixed bottom-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.75rem))] right-[max(1.25rem,env(safe-area-inset-right))] z-50 grid h-14 w-14 place-items-center rounded-full bg-white text-brand-600 shadow-xl shadow-brand-900/15 grid-cols-1"
         >
           <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 56 56" aria-hidden="true">

@@ -2,17 +2,14 @@
 
 import { motion } from "motion/react";
 import { BadgeCheck, Search } from "lucide-react";
+import { useT } from "@/i18n/LocaleProvider";
 
 const EASE = [0.22, 1, 0.36, 1];
 
-const profiles = [
-  { initials: "JD", role: "Java Developer", tags: ["JLPT N2", "English"] },
-  { initials: "DS", role: "Data Scientist", tags: ["Japanese", "English"] },
-  { initials: "CE", role: "Cloud Engineer", tags: ["Bilingual", "AWS"] },
-];
-
 // HR hero: candidate cards slide in, get "screened", then show a matched badge.
 export default function CandidateStack() {
+  const t = useT().candidateStack;
+  const profiles = t.profiles;
   return (
     <div className="relative mx-auto w-full max-w-md">
       <div className="absolute -inset-6 rounded-[2.5rem] bg-brand-200/40 blur-2xl" />
@@ -24,7 +21,7 @@ export default function CandidateStack() {
         className="relative mb-4 flex items-center gap-3 rounded-2xl bg-ink-800 px-5 py-3.5 text-white shadow-xl"
       >
         <Search className="h-4 w-4 text-brand-300" />
-        <span className="text-sm text-white/80">Searching bilingual IT talent across Asia</span>
+        <span className="text-sm text-white/80">{t.searching}</span>
         <span className="ml-auto flex gap-1">
           {[0, 1, 2].map((i) => (
             <motion.span
@@ -80,7 +77,7 @@ export default function CandidateStack() {
             </motion.div>
           </motion.div>
         ))}
-        <p className="pt-2 text-center text-xs text-ink-700/50">Illustrative candidate profiles</p>
+        <p className="pt-2 text-center text-xs text-ink-700/50">{t.note}</p>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
-import { Fraunces, Manrope } from "next/font/google";
+import { Fraunces, Manrope, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
 import { INTRO_SCRIPT } from "@/components/motion/Preloader";
+import { TIMEZONE_SCRIPT } from "@/i18n/config";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -14,7 +15,23 @@ const manrope = Manrope({
   display: "swap",
 });
 
+// Japanese glyphs. Google splits these fonts into small unicode-range files, so a browser only
+// downloads the characters a page actually uses (English pages download none of them).
+const notoSansJP = Noto_Sans_JP({
+  variable: "--font-noto-sans-jp",
+  display: "swap",
+  preload: false,
+});
+
+const notoSerifJP = Noto_Serif_JP({
+  variable: "--font-noto-serif-jp",
+  display: "swap",
+  preload: false,
+});
+
 export const metadata = {
+  // absolute URLs for canonical / hreflang / Open Graph links (set NEXT_PUBLIC_SITE_URL to the live domain)
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://akiraconsulting.jp"),
   title: {
     default: "Akira Consulting — Business & HR Consulting in Japan",
     template: "%s | Akira Consulting",
@@ -34,15 +51,18 @@ export const viewport = {
   themeColor: "#ffffff",
 };
 
-// Shared shell only. The public site's navbar/footer/intro live in (site)/layout.js,
+// Shared shell only. The public site's navbar/footer/intro live in [lang]/layout.js
+// (which also sets <html lang> to "ja" or "en"),
 // the admin panel's chrome in admin/(panel)/layout.js.
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* first: may switch a visitor in Japan to the Japanese page before anything is shown */}
+        <script dangerouslySetInnerHTML={{ __html: TIMEZONE_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       </head>
-      <body id="top" className={`${fraunces.variable} ${manrope.variable} antialiased`}>
+      <body id="top" className={`${fraunces.variable} ${manrope.variable} ${notoSansJP.variable} ${notoSerifJP.variable} antialiased`}>
         {children}
       </body>
     </html>

@@ -8,7 +8,7 @@ import { ArrowLeft, Mail, Phone, Building2, Copy, Trash2, Calendar, Tag, StickyN
 import { useAuth } from "@/components/admin/AuthProvider";
 import { Avatar, Button, Card, ConfirmDialog, EmptyState, Field, Modal, PRIORITY, Select, Skeleton, STATUS, StatusBadge, cx, fullDate, humanize, inputClass, timeAgo, useToast } from "@/components/admin/ui";
 import { usePanel } from "@/components/admin/PanelContext";
-import { contactInterests } from "@/data/site";
+import { contactInterests } from "@/data/contact-interests";
 import { deleteContact, getContact, listAssignees, updateContact } from "@/lib/admin-api";
 
 const EASE = [0.22, 1, 0.36, 1];

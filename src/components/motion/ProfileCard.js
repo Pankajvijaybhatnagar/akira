@@ -1,11 +1,13 @@
 "use client";
 
 import { motion } from "motion/react";
+import { useT } from "@/i18n/LocaleProvider";
 
 const EASE = [0.22, 1, 0.36, 1];
 
 // About hero: company profile rows slide in one after another.
 export default function ProfileCard({ rows }) {
+  const t = useT().profileCard;
   return (
     <div className="relative mx-auto w-full max-w-lg">
       <div className="absolute -inset-6 rounded-[2.5rem] bg-brand-200/40 blur-2xl" />
@@ -18,8 +20,8 @@ export default function ProfileCard({ rows }) {
             animate={{ left: "130%" }}
             transition={{ duration: 2.2, repeat: Infinity, repeatDelay: 3, ease: "easeInOut" }}
           />
-          <p className="relative font-display text-xl text-white">Company profile</p>
-          <span className="relative rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">Est. 2021</span>
+          <p className="relative font-display text-xl text-white">{t.title}</p>
+          <span className="relative rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">{t.badge}</span>
         </div>
         <dl className="divide-y divide-brand-100">
           {rows.map((row, i) => (

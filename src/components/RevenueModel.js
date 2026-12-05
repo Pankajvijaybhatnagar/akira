@@ -1,15 +1,18 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { useT } from "@/i18n/LocaleProvider";
+import { fmt } from "@/i18n/format";
 
 // Akira / Customer / Partner triangle, redrawn from the diagrams on the original site.
 // Arrows draw themselves and the nodes pop in when scrolled into view.
 export default function RevenueModel({ label, feeLabel }) {
   const reduce = useReducedMotion();
+  const t = useT().revenueModel;
   const nodes = [
-    { x: 70, y: 50, name: "Akira", fill: "#1a276c" },
-    { x: 250, y: 50, name: "Customer", fill: "#3e4f9e" },
-    { x: 160, y: 170, name: "Partner", fill: "#7584cc" },
+    { x: 70, y: 50, name: t.akira, fill: "#1a276c" },
+    { x: 250, y: 50, name: t.customer, fill: "#3e4f9e" },
+    { x: 160, y: 170, name: t.partner, fill: "#7584cc" },
   ];
   const paths = [
     { d: "M106 44 L212 44" },
@@ -26,7 +29,7 @@ export default function RevenueModel({ label, feeLabel }) {
         viewBox="0 0 320 220"
         className="mx-auto mt-2 w-full max-w-[320px]"
         role="img"
-        aria-label={`${label}: Akira, Customer and Partner`}
+        aria-label={fmt(t.aria, { label })}
         initial={initial}
         whileInView="show"
         viewport={{ once: true, amount: 0.5 }}

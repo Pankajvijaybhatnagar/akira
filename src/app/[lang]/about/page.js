@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Link2, Users, Globe2, MapPin, Building2, Handshake, Check } from "lucide-react";
+import { MapPin, Check } from "lucide-react";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
@@ -10,41 +10,38 @@ import SpotlightCard from "@/components/motion/SpotlightCard";
 import DrawLine from "@/components/motion/DrawLine";
 import ProfileCard from "@/components/motion/ProfileCard";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
-import { intro, goalVision, geographies } from "@/data/site";
-import { companyProfile, leadership, orgChart } from "@/data/about";
+import { getDictionary } from "@/locales";
+import { pageMetadata } from "@/i18n/metadata";
+import { icon } from "@/lib/icons";
 
-export const metadata = {
-  title: "About Us",
-  description:
-    "Akira Consulting 合同会社 — founded in November 2021 in Kawasaki, Japan by Ajay Narula to bridge Japan and the world through business and HR consulting.",
-};
+export async function generateMetadata({ params }) {
+  const { lang } = await params;
+  const { about } = getDictionary(lang);
+  return pageMetadata(lang, "/about", about.meta);
+}
 
-const pillars = [
-  { icon: Link2, title: "Connect", text: "We intelligently connect job opportunities with qualified candidates." },
-  { icon: Users, title: "Collaborate", text: "We collaborate in providing skill development training to meet the job demand." },
-  { icon: Globe2, title: "Contribute", text: "We contribute towards the development of the international economic society." },
-];
+export default async function AboutPage({ params }) {
+  const { lang } = await params;
+  const { about, site } = getDictionary(lang);
+  const { hero, welcome, geographies, pillars, goalVision, leadershipSection, leadership, orgSection, orgChart, detailsSection, companyProfile } = about;
 
-const unitIcons = { "Business Consulting": Building2, "HR Consulting": Handshake };
-
-export default function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="About us"
-        title="A bridge between Japan and the world."
-        highlight={["Japan"]}
-        text="Founded in November 2021 in Kawasaki, Japan, Akira Consulting equips Japanese professionals to work in a global setup — and global professionals to thrive in Japan."
+        eyebrow={hero.eyebrow}
+        title={hero.title}
+        highlight={hero.highlight}
+        text={hero.text}
         aside={<ProfileCard rows={companyProfile.slice(0, 5).map(({ label, value }) => ({ label, value }))} />}
       />
 
       {/* who we are */}
       <section className="px-5 py-20 sm:py-28 sm:px-8">
         <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-2 grid-cols-1">
-          <SectionHeading align="left" eyebrow="Who we are" title="Welcome to Akira Consulting" highlight={["Akira"]} />
+          <SectionHeading align="left" eyebrow={welcome.eyebrow} title={welcome.title} highlight={welcome.highlight} />
           <div>
             <Reveal className="text-lg leading-relaxed text-ink-700/80">
-              <p>{intro}</p>
+              <p>{welcome.text}</p>
             </Reveal>
             <Stagger gap={0.08} className="mt-8 flex flex-wrap gap-2">
               {geographies.map((g) => (
@@ -61,39 +58,45 @@ export default function AboutPage() {
         </div>
 
         <Stagger gap={0.14} className="mx-auto mt-16 grid max-w-7xl gap-6 md:grid-cols-3 grid-cols-1">
-          {pillars.map((p, i) => (
+          {pillars.map((p, i) => {
+            const Icon = icon(p.icon);
+            return (
             <StaggerItem key={p.title}>
               <SpotlightCard glow="rgba(255,255,255,0.16)" className="group h-full overflow-hidden rounded-[2rem] bg-brand-600 text-white">
                 <div className="relative p-10">
                   <span className="absolute right-8 top-8 font-display text-5xl text-white/10">0{i + 1}</span>
                   <span className="grid grid-cols-1 h-14 w-14 place-items-center rounded-2xl bg-white/15 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110">
-                    <p.icon className="h-6 w-6" />
+                    <Icon className="h-6 w-6" />
                   </span>
                   <h3 className="mt-8 font-display text-3xl">{p.title}</h3>
                   <p className="mt-3 text-lg leading-relaxed text-white/75">{p.text}</p>
                 </div>
               </SpotlightCard>
             </StaggerItem>
-          ))}
+            );
+          })}
         </Stagger>
       </section>
 
       {/* goal & vision */}
       <section className="bg-brand-50 px-5 py-20 sm:py-28 sm:px-8">
         <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-2 grid-cols-1">
-          {goalVision.map((g, i) => (
+          {goalVision.map((g, i) => {
+            const Icon = icon(g.icon);
+            return (
             <Reveal key={g.title} delay={i * 120} variant={i === 0 ? "left" : "right"}>
               <SpotlightCard className="group h-full rounded-[2rem] bg-white shadow-xl shadow-brand-900/5">
                 <div className="p-10">
                   <span className="grid grid-cols-1 h-14 w-14 place-items-center rounded-2xl bg-brand-600 text-white transition-transform duration-500 group-hover:scale-110">
-                    <g.icon className="h-6 w-6" />
+                    <Icon className="h-6 w-6" />
                   </span>
                   <h3 className="mt-8 font-display text-3xl text-ink-900">{g.title}</h3>
                   <p className="mt-4 text-lg leading-relaxed text-ink-700/75">{g.text}</p>
                 </div>
               </SpotlightCard>
             </Reveal>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -104,10 +107,10 @@ export default function AboutPage() {
         <div className="relative mx-auto max-w-7xl">
           <SectionHeading
             dark
-            eyebrow="Leadership"
-            title="Experienced team"
-            highlight={["team"]}
-            text="Decades of experience across Japan, India and global technology businesses."
+            eyebrow={leadershipSection.eyebrow}
+            title={leadershipSection.title}
+            highlight={leadershipSection.highlight}
+            text={leadershipSection.text}
           />
           <Stagger gap={0.15} className="mt-16 grid gap-6 lg:grid-cols-3 grid-cols-1">
             {leadership.map((m) => (
@@ -147,11 +150,11 @@ export default function AboutPage() {
       {/* org chart */}
       <section className="px-5 py-20 sm:py-28 sm:px-8">
         <div className="mx-auto max-w-7xl">
-          <SectionHeading eyebrow="Our organisation" title="The people behind Akira" highlight={["Akira"]} />
+          <SectionHeading eyebrow={orgSection.eyebrow} title={orgSection.title} highlight={orgSection.highlight} />
 
           <Reveal variant="scale" className="mt-16 flex justify-center">
             <div className="rounded-3xl border border-brand-100 bg-white px-8 py-5 shadow-xl shadow-brand-900/10">
-              <Image src="/brand/akira-logo.png" alt="Akira Consulting" width={632} height={548} className="h-20 w-auto" />
+              <Image src="/brand/akira-logo.png" alt={site.name} width={632} height={548} className="h-20 w-auto" />
             </div>
           </Reveal>
           <DrawLine vertical delay={0.3} className="mx-auto h-10 w-px bg-brand-300" />
@@ -159,7 +162,7 @@ export default function AboutPage() {
 
           <div className="mt-0 grid gap-8 lg:mt-10 lg:grid-cols-5 grid-cols-1">
             {orgChart.map((unit, ui) => {
-              const Icon = unitIcons[unit.unit];
+              const Icon = icon(unit.icon);
               return (
                 <Reveal key={unit.unit} delay={600 + ui * 150} className={ui === 0 ? "lg:col-span-2" : "lg:col-span-3"}>
                   <div className="h-full rounded-[2rem] border border-brand-100 bg-brand-50/60 p-6 sm:p-8">
@@ -198,7 +201,7 @@ export default function AboutPage() {
       {/* full company details */}
       <section className="bg-brand-50 px-5 py-20 sm:py-28 sm:px-8">
         <div className="mx-auto max-w-4xl">
-          <SectionHeading eyebrow="Company details" title="Company information" highlight={["information"]} />
+          <SectionHeading eyebrow={detailsSection.eyebrow} title={detailsSection.title} highlight={detailsSection.highlight} />
           <Reveal className="mt-14 overflow-hidden rounded-[2rem] border border-brand-100 bg-white shadow-xl shadow-brand-900/5">
             <Stagger as="dl" gap={0.05} className="divide-y divide-brand-100">
               {companyProfile.map((row) => (

@@ -8,7 +8,7 @@ import { Search, Download, Trash2, ChevronLeft, ChevronRight, X, RotateCcw, Phon
 import { useAuth } from "@/components/admin/AuthProvider";
 import { Avatar, Button, Card, ConfirmDialog, EmptyState, Field, Modal, PriorityBadge, PRIORITY, Select, Skeleton, STATUS, StatusBadge, cx, inputClass, shortInterest, timeAgo, useToast } from "@/components/admin/ui";
 import { usePanel } from "@/components/admin/PanelContext";
-import { contactInterests } from "@/data/site";
+import { contactInterests } from "@/data/contact-interests";
 import { createContact, deleteContact, fetchAllContacts, getContactStats, listAssignees, listContacts, toEntries, updateContact } from "@/lib/admin-api";
 
 const TABS = [{ key: "", label: "All" }, ...Object.entries(STATUS).map(([key, s]) => ({ key, label: s.label }))];

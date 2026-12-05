@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import Link from "./LocaleLink";
 import Reveal from "./Reveal";
 import AnimatedText from "./motion/AnimatedText";
 import Aurora from "./motion/Aurora";

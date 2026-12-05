@@ -8,25 +8,32 @@ import Aurora from "@/components/motion/Aurora";
 import SpotlightCard from "@/components/motion/SpotlightCard";
 import JourneyCard from "@/components/motion/JourneyCard";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
-import { businessIntro, phases, singlePointOfContact } from "@/data/business";
+import { getDictionary, fmt } from "@/locales";
+import { pageMetadata } from "@/i18n/metadata";
+import { icon } from "@/lib/icons";
 
-export const metadata = {
-  title: "Business Consulting",
-  description:
-    "Global business consulting for the Japan market: analysis, launch and ramp-up support — from market research and incubation to joint ventures and M&A.",
-};
+export async function generateMetadata({ params }) {
+  const { lang } = await params;
+  const { business } = getDictionary(lang);
+  return pageMetadata(lang, "/business-consulting", business.meta);
+}
 
 const phaseIcons = { analysis: Search, launch: Rocket, "ramp-up": ChartLine };
 
-export default function BusinessConsultingPage() {
+export default async function BusinessConsultingPage({ params }) {
+  const { lang } = await params;
+  const { business, ui } = getDictionary(lang);
+  const { hero, phases, singlePointOfContact } = business;
+  const ContactIcon = icon(singlePointOfContact.icon);
+
   return (
     <>
       <PageHero
-        eyebrow="Business Consulting"
-        title="We help businesses innovate and grow."
-        highlight={["innovate"]}
-        text={businessIntro}
-        cta={{ href: "#analysis", label: "Know more" }}
+        eyebrow={hero.eyebrow}
+        title={hero.title}
+        highlight={hero.highlight}
+        text={business.intro}
+        cta={{ href: "#analysis", label: hero.cta }}
         aside={
           <JourneyCard
             phases={phases.map((p) => ({ id: p.id, title: p.title, tagline: p.tagline, count: p.items.length }))}
@@ -59,7 +66,7 @@ export default function BusinessConsultingPage() {
                         <Icon className="h-6 w-6" />
                       </span>
                       <span className="rounded-full border border-brand-200 bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-brand-500">
-                        Phase {phase.step}
+                        {fmt(ui.common.phase, { step: phase.step })}
                       </span>
                     </div>
                   </Reveal>
@@ -67,7 +74,7 @@ export default function BusinessConsultingPage() {
                     as="h2"
                     onView
                     text={phase.title}
-                    highlight={[phase.title.split(" ")[0]]}
+                    highlight={phase.highlight}
                     className="mt-6 font-display text-4xl font-medium tracking-tight text-ink-900 sm:text-5xl"
                   />
                   <Reveal delay={200}>
@@ -83,7 +90,9 @@ export default function BusinessConsultingPage() {
               </div>
 
               <Stagger gap={0.08} className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 grid-cols-1">
-                {phase.items.map((item, i) => (
+                {phase.items.map((item, i) => {
+                  const ItemIcon = icon(item.icon);
+                  return (
                   <StaggerItem key={item.title}>
                     <SpotlightCard className="group h-full rounded-3xl border border-brand-100 bg-white transition-[border-color,box-shadow] duration-500 hover:border-brand-300 hover:shadow-2xl hover:shadow-brand-900/10">
                       <article className="relative h-full p-7">
@@ -91,7 +100,7 @@ export default function BusinessConsultingPage() {
                           {String(i + 1).padStart(2, "0")}
                         </span>
                         <span className="grid grid-cols-1 h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition-all duration-500 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-brand-600 group-hover:text-white">
-                          <item.icon className="h-5 w-5" />
+                          <ItemIcon className="h-5 w-5" />
                         </span>
                         <h3 className="mt-6 text-xl font-bold text-ink-900">{item.title}</h3>
                         <p className="mt-3 leading-relaxed text-ink-700/70">{item.text}</p>
@@ -99,7 +108,8 @@ export default function BusinessConsultingPage() {
                       </article>
                     </SpotlightCard>
                   </StaggerItem>
-                ))}
+                  );
+                })}
               </Stagger>
             </div>
           </section>
@@ -113,11 +123,11 @@ export default function BusinessConsultingPage() {
           <div className="relative grid items-center gap-10 p-8 sm:p-14 lg:grid-cols-12 grid-cols-1">
             <Reveal delay={200} variant="scale" className="lg:col-span-2">
               <span className="grid grid-cols-1 h-24 w-24 place-items-center rounded-3xl bg-white text-brand-600 shadow-2xl">
-                <singlePointOfContact.icon className="h-10 w-10" />
+                <ContactIcon className="h-10 w-10" />
               </span>
             </Reveal>
             <div className="lg:col-span-10">
-              <p className="text-xs font-bold uppercase tracking-[0.28em] text-brand-200">Why Akira Consulting</p>
+              <p className="text-xs font-bold uppercase tracking-[0.28em] text-brand-200">{singlePointOfContact.eyebrow}</p>
               <AnimatedText
                 as="h2"
                 onView

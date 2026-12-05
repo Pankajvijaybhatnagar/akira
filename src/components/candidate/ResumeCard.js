@@ -4,7 +4,9 @@ import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { FileText, UploadCloud, Eye, Download, RefreshCw, Trash2, CheckCircle2 } from "lucide-react";
 import { Button, ConfirmDialog, cx, fullDate, useToast } from "@/components/admin/ui";
-import { RESUME_ACCEPT, checkResumeFile, formatBytes } from "@/lib/api-core";
+import { RESUME_ACCEPT, RESUME_MAX_BYTES, checkResumeFile, formatBytes, toDate } from "@/lib/api-core";
+import { useLocale, useT } from "@/i18n/LocaleProvider";
+import { fmt } from "@/i18n/format";
 import { deleteResume, downloadResume, uploadResume, viewResume } from "@/lib/candidate-api";
 
 /**
@@ -13,6 +15,13 @@ import { deleteResume, downloadResume, uploadResume, viewResume } from "@/lib/ca
  */
 export default function ResumeCard({ resume, onChange }) {
   const toast = useToast();
+  const t = useT().candidate.resume;
+  const lang = useLocale();
+  const uploadedOn = (v) => {
+    if (lang !== "ja") return fullDate(v);
+    const d = toDate(v);
+    return d && !isNaN(d) ? d.toLocaleString("ja-JP", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+  };
   const input = useRef(null);
   const [drag, setDrag] = useState(false);
   const [uploading, setUploading] = useState(null); // file name while uploading
@@ -23,13 +32,14 @@ export default function ResumeCard({ resume, onChange }) {
 
   const upload = async (file) => {
     setError("");
-    const problem = checkResumeFile(file);
-    if (problem) return setError(problem);
+    if (checkResumeFile(file)) {
+      return setError(!file ? t.chooseFile : file.size > RESUME_MAX_BYTES ? fmt(t.tooBig, { size: formatBytes(file.size) }) : t.wrongType);
+    }
     setUploading(file.name);
     try {
       const saved = await uploadResume(file);
       onChange(saved || { file_name: file.name, mime_type: file.type, size: file.size, uploaded_at: null });
-      toast(resume ? "Resume replaced" : "Resume uploaded");
+      toast(resume ? t.replaced : t.uploaded);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -61,7 +71,7 @@ export default function ResumeCard({ resume, onChange }) {
     try {
       await deleteResume();
       onChange(null);
-      toast("Resume deleted");
+      toast(t.deleted);
       setConfirm(false);
     } catch (e) {
       toast(e.message, "error");
@@ -70,7 +80,7 @@ export default function ResumeCard({ resume, onChange }) {
     }
   };
 
-  const picker = <input ref={input} type="file" accept={RESUME_ACCEPT} className="sr-only" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} aria-label="Choose resume file" />;
+  const picker = <input ref={input} type="file" accept={RESUME_ACCEPT} className="sr-only" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} aria-label={t.choose} />;
 
   return (
     <div>
@@ -82,7 +92,7 @@ export default function ResumeCard({ resume, onChange }) {
               <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-ink-900">Uploading {uploading}…</p>
+              <p className="truncate text-sm font-semibold text-ink-900">{fmt(t.uploading, { name: uploading })}</p>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-100">
                 <span className="block h-full w-1/3 animate-[admin-loader_1.1s_ease-in-out_infinite] rounded-full bg-brand-600" />
               </div>
@@ -98,22 +108,22 @@ export default function ResumeCard({ resume, onChange }) {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold text-ink-900" title={resume.file_name}>{resume.file_name}</p>
                 <p className="text-xs text-ink-700/60">
-                  {[fileKind(resume), formatBytes(resume.size), resume.uploaded_at && `Uploaded ${fullDate(resume.uploaded_at)}`].filter(Boolean).join(" · ")}
+                  {[fileKind(resume), formatBytes(resume.size), resume.uploaded_at && fmt(t.uploadedOn, { date: uploadedOn(resume.uploaded_at) })].filter(Boolean).join(" · ")}
                 </p>
               </div>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               <Button size="sm" variant="secondary" loading={busy === "view"} onClick={() => run("view", viewResume)}>
-                {busy !== "view" && <Eye className="h-3.5 w-3.5" />} View
+                {busy !== "view" && <Eye className="h-3.5 w-3.5" />} {t.view}
               </Button>
               <Button size="sm" variant="secondary" loading={busy === "download"} onClick={() => run("download", downloadResume)}>
-                {busy !== "download" && <Download className="h-3.5 w-3.5" />} Download
+                {busy !== "download" && <Download className="h-3.5 w-3.5" />} {t.download}
               </Button>
               <Button size="sm" variant="secondary" onClick={() => input.current?.click()}>
-                <RefreshCw className="h-3.5 w-3.5" /> Replace
+                <RefreshCw className="h-3.5 w-3.5" /> {t.replace}
               </Button>
               <Button size="sm" variant="danger-ghost" onClick={() => setConfirm(true)}>
-                <Trash2 className="h-3.5 w-3.5" /> Delete
+                <Trash2 className="h-3.5 w-3.5" /> {t.delete}
               </Button>
             </div>
           </motion.div>
@@ -139,16 +149,16 @@ export default function ResumeCard({ resume, onChange }) {
             <span className={cx("grid h-14 w-14 place-items-center rounded-2xl transition-colors", drag ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-600")}>
               <UploadCloud className="h-7 w-7" />
             </span>
-            <p className="mt-4 font-semibold text-ink-900">{drag ? "Drop your resume here" : "Upload your resume"}</p>
-            <p className="mt-1 text-sm text-ink-700/60">Drag and drop, or <span className="font-semibold text-brand-500">browse</span> · PDF, DOC or DOCX up to 5 MB</p>
+            <p className="mt-4 font-semibold text-ink-900">{drag ? t.drop : t.upload}</p>
+            <p className="mt-1 text-sm text-ink-700/60">{t.dragStart} <span className="font-semibold text-brand-500">{t.browse}</span> {t.dragEnd}</p>
           </motion.button>
         )}
       </AnimatePresence>
 
       {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-      <p className="mt-3 text-xs text-ink-700/50">Your resume is private: only you and the Akira Consulting team can open it.</p>
+      <p className="mt-3 text-xs text-ink-700/50">{t.private}</p>
 
-      <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} onConfirm={onDelete} loading={deleting} title="Delete your resume?" text="Recruiters won't be able to see it until you upload a new one." />
+      <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} onConfirm={onDelete} loading={deleting} title={t.confirmTitle} text={t.confirmText} confirmLabel={t.delete} cancelLabel={t.cancel} />
     </div>
   );
 }

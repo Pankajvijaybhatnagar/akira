@@ -208,7 +208,7 @@ export function Modal({ open, onClose, title, children, footer, size = "md" }) {
   );
 }
 
-export function ConfirmDialog({ open, onClose, onConfirm, title, text, confirmLabel = "Delete", loading }) {
+export function ConfirmDialog({ open, onClose, onConfirm, title, text, confirmLabel = "Delete", cancelLabel = "Cancel", loading }) {
   return (
     <Modal
       open={open}
@@ -217,7 +217,7 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, text, confirmLa
       size="sm"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button variant="secondary" onClick={onClose}>{cancelLabel}</Button>
           <Button variant="danger" onClick={onConfirm} loading={loading}>{confirmLabel}</Button>
         </>
       }

@@ -28,7 +28,8 @@ function loadGis() {
   return scriptPromise;
 }
 
-export default function GoogleSignInButton({ onCredential, disabled }) {
+// `locale` ("ja", "en"…) sets the language of Google's button; `label` is shown when Google can't load.
+export default function GoogleSignInButton({ onCredential, disabled, locale, label = "Continue with Google" }) {
   const ref = useRef(null);
   const cb = useRef(onCredential);
   const [state, setState] = useState(GOOGLE_CLIENT_ID ? "loading" : "unconfigured");
@@ -53,6 +54,7 @@ export default function GoogleSignInButton({ onCredential, disabled }) {
           shape: "rectangular",
           text: "continue_with",
           logo_alignment: "center",
+          ...(locale ? { locale } : {}),
           width: Math.min(ref.current.offsetWidth || 400, 400),
         });
         setState("ready");
@@ -61,7 +63,7 @@ export default function GoogleSignInButton({ onCredential, disabled }) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [locale]);
 
   if (state === "unconfigured" || state === "error") {
     return (
@@ -71,7 +73,7 @@ export default function GoogleSignInButton({ onCredential, disabled }) {
           disabled
           className="flex h-12 w-full cursor-not-allowed items-center justify-center gap-3 rounded-xl border border-brand-100 bg-white text-sm font-semibold text-ink-900 opacity-60"
         >
-          <GoogleIcon /> Continue with Google
+          <GoogleIcon /> {label}
         </button>
         <p className="mt-2 text-center text-xs text-ink-700/55">
           {state === "error" ? "Google sign-in couldn't load. Check your connection." : "Google sign-in isn't set up yet (add NEXT_PUBLIC_GOOGLE_CLIENT_ID)."}

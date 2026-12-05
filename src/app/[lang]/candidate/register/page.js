@@ -1,9 +1,12 @@
 import CandidateAuth from "@/components/candidate/CandidateAuth";
+import { getDictionary } from "@/locales";
+import { pageMetadata } from "@/i18n/metadata";
 
-export const metadata = {
-  title: "Create a candidate account",
-  description: "Create your Akira Consulting candidate profile, upload your resume and get matched with roles in Japan.",
-};
+export async function generateMetadata({ params }) {
+  const { lang } = await params;
+  const { meta } = getDictionary(lang).ui.candidate;
+  return pageMetadata(lang, "/candidate/register", { title: meta.registerTitle, description: meta.registerDescription });
+}
 
 export default function CandidateRegisterPage() {
   return <CandidateAuth initialMode="register" />;

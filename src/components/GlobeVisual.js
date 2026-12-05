@@ -3,11 +3,13 @@
 import { motion } from "motion/react";
 import { Languages, Building2, UserSearch, MousePointer2 } from "lucide-react";
 import Globe from "./motion/Globe";
+import { useT } from "@/i18n/LocaleProvider";
 
 const EASE = [0.22, 1, 0.36, 1];
 
 // Home hero: rotating globe of Akira's India / global -> Japan network, with service chips and a legend.
 export default function GlobeVisual() {
+  const t = useT().globe;
   return (
     <div className="relative mx-auto w-full max-w-[560px]">
       <div className="relative aspect-square">
@@ -29,9 +31,9 @@ export default function GlobeVisual() {
         <Globe />
       </motion.div>
 
-      <Chip className="-left-2 top-0" delay={0.9} icon={Building2} title="Japan market entry" sub="USA · UK · Germany → Japan" />
-      <Chip className="-right-2 top-[2%] hidden sm:block" delay={1.1} icon={UserSearch} title="IT talent" sub="Hire in Japan" floatDelay={-2} />
-      <Chip className="-left-2 bottom-[2%]" delay={1.3} icon={Languages} title="Bilingual staffing" sub="India → Japan" floatDelay={-4} />
+      <Chip className="-left-2 top-0" delay={0.9} icon={Building2} title={t.marketEntry.title} sub={t.marketEntry.sub} />
+      <Chip className="-right-2 top-[2%] hidden sm:block" delay={1.1} icon={UserSearch} title={t.itTalent.title} sub={t.itTalent.sub} floatDelay={-2} />
+      <Chip className="-left-2 bottom-[2%]" delay={1.3} icon={Languages} title={t.bilingual.title} sub={t.bilingual.sub} floatDelay={-4} />
       </div>
 
       {/* legend */}
@@ -41,22 +43,22 @@ export default function GlobeVisual() {
         transition={{ delay: 1.6, duration: 0.7, ease: EASE }}
         className="relative mx-auto mt-4 w-fit rounded-2xl border border-brand-100 bg-white/90 px-4 py-3 shadow-xl shadow-brand-900/10 backdrop-blur sm:absolute sm:-right-2 sm:bottom-0 sm:mt-0"
       >
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-500">Our network</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-500">{t.legendTitle}</p>
         <ul className="mt-2 space-y-1.5 text-xs font-medium text-ink-800">
           <li className="flex items-center gap-2">
-            <span className="h-0.5 w-5 rounded-full bg-[#f07e1a]" /> Bilingual IT talent
+            <span className="h-0.5 w-5 rounded-full bg-[#f07e1a]" /> {t.legend[0]}
           </li>
           <li className="flex items-center gap-2">
-            <span className="h-0.5 w-5 rounded-full bg-[#608cff]" /> Job opportunities &amp; skilling
+            <span className="h-0.5 w-5 rounded-full bg-[#608cff]" /> {t.legend[1]}
           </li>
           <li className="flex items-center gap-2">
-            <span className="h-0.5 w-5 rounded-full bg-brand-300" /> Market entry clients
+            <span className="h-0.5 w-5 rounded-full bg-brand-300" /> {t.legend[2]}
           </li>
           <li className="flex items-center gap-2">
             <span className="grid grid-cols-1 h-3 w-5 place-items-center">
               <span className="h-2 w-2 rounded-full border-2 border-brand-600 bg-[#f07e1a]" />
             </span>
-            Japan HQ · Kawasaki
+            {t.legend[3]}
           </li>
         </ul>
       </motion.div>
@@ -67,7 +69,7 @@ export default function GlobeVisual() {
         transition={{ delay: 2.2 }}
         className="pointer-events-none absolute left-1/2 top-full mt-4 hidden -translate-x-1/2 items-center gap-1.5 text-xs text-ink-700/50 lg:flex"
       >
-        <MousePointer2 className="h-3.5 w-3.5" /> Drag to spin the globe
+        <MousePointer2 className="h-3.5 w-3.5" /> {t.drag}
       </motion.p>
     </div>
   );

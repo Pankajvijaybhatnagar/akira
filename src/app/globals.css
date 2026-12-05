@@ -17,8 +17,8 @@
   --color-brand-700: #131d56;
   --color-brand-800: #0e1642;
 
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-manrope), var(--font-noto-sans-jp), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), var(--font-noto-serif-jp), ui-serif, Georgia, serif;
 
   --animate-float: float 7s ease-in-out infinite;
   --animate-marquee: marquee 40s linear infinite;
@@ -132,4 +132,14 @@ html[data-intro="play"] { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; }
+}
+
+/* ---------- Japanese pages (<html lang="ja">) ---------- */
+html:lang(ja) body {
+  line-break: strict; /* no line starting with 。、」 etc. */
+  word-break: auto-phrase; /* break between phrases, not inside words (where supported) */
+}
+/* negative letter-spacing crowds kanji/kana */
+html:lang(ja) .tracking-tight {
+  letter-spacing: 0;
 }
