@@ -84,28 +84,40 @@ export default function CandidateDashboard() {
   return (
     <Shell>
       {/* header */}
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="relative overflow-hidden rounded-[2rem] bg-ink-950 p-6 sm:p-8">
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="relative overflow-hidden rounded-3xl bg-ink-950 p-5 sm:rounded-[2rem] sm:p-8">
         <div className="grid-pattern absolute inset-0" />
         <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#f07e1a]/25 blur-3xl" />
-        <div className="relative flex flex-wrap items-center gap-5">
-          <Avatar name={profile.name || profile.email} image={profile.avatar} size={64} className="ring-4 ring-white/10" />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm text-white/60">{t.welcomeBack}</p>
-            <h1 className="font-display text-3xl text-white">{profile.name || t.yourProfile}</h1>
-            <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/60">
-              <span className="flex items-center gap-1.5"><Mail className="h-3.5 w-3.5" />{profile.email}</span>
-              {joined && !isNaN(joined) && (
-                <span className="flex items-center gap-1.5">
-                  <CalendarDays className="h-3.5 w-3.5" />
-                  {fmt(t.joined, { date: joined.toLocaleDateString(lang === "ja" ? "ja-JP" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) })}
+        {/* phones: who you are on top, progress + sign out below; desktop: one row */}
+        <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:gap-6">
+          <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-5">
+            <Avatar name={profile.name || profile.email} image={profile.avatar} size={56} className="shrink-0 ring-4 ring-white/10 sm:hidden" />
+            <Avatar name={profile.name || profile.email} image={profile.avatar} size={64} className="hidden shrink-0 ring-4 ring-white/10 sm:grid" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-white/60">{t.welcomeBack}</p>
+              <h1 className="break-words font-display text-2xl leading-tight text-white sm:text-3xl">{profile.name || t.yourProfile}</h1>
+              <div className="mt-1.5 flex flex-col gap-1 text-sm text-white/60 sm:flex-row sm:flex-wrap sm:gap-x-4">
+                <span className="flex min-w-0 items-center gap-1.5" title={profile.email}>
+                  <Mail className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{profile.email}</span>
                 </span>
-              )}
-            </p>
+                {joined && !isNaN(joined) && (
+                  <span className="flex items-center gap-1.5">
+                    <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                    {fmt(t.joined, { date: joined.toLocaleDateString(lang === "ja" ? "ja-JP" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) })}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
-          <CompletionRing value={profile.profile_completion ?? 0} t={t} />
-          <button onClick={onLogout} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/20">
-            <LogOut className="h-4 w-4" /> {t.signOut}
-          </button>
+          <div className="flex items-stretch gap-3 md:shrink-0 md:items-center">
+            <CompletionRing value={profile.profile_completion ?? 0} t={t} className="min-w-0 flex-1 md:flex-none" />
+            <button
+              onClick={onLogout}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-white/10 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/20 md:h-10 md:rounded-xl"
+            >
+              <LogOut className="h-4 w-4" /> {t.signOut}
+            </button>
+          </div>
         </div>
       </motion.div>
 
@@ -339,13 +351,13 @@ function TagInput({ value = [], onChange, t }) {
   );
 }
 
-function CompletionRing({ value, t }) {
+function CompletionRing({ value, t, className = "" }) {
   const r = 26;
   const c = 2 * Math.PI * r;
   const pct = Math.max(0, Math.min(100, Number(value) || 0));
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-2.5" title={t.completionTitle}>
-      <svg width="64" height="64" viewBox="0 0 64 64" className="-rotate-90" aria-hidden="true">
+    <div className={`flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-2.5 sm:px-4 ${className}`} title={t.completionTitle}>
+      <svg viewBox="0 0 64 64" className="h-12 w-12 shrink-0 -rotate-90 sm:h-16 sm:w-16" aria-hidden="true">
         <circle cx="32" cy="32" r={r} stroke="rgba(255,255,255,0.15)" strokeWidth="6" fill="none" />
         <motion.circle
           cx="32"
@@ -361,9 +373,9 @@ function CompletionRing({ value, t }) {
           transition={{ duration: 1.2, ease: EASE }}
         />
       </svg>
-      <div>
-        <p className="font-display text-2xl leading-none text-white">{pct}%</p>
-        <p className="mt-1 text-xs text-white/60">{pct >= 100 ? t.complete : t.completed}</p>
+      <div className="min-w-0">
+        <p className="font-display text-xl leading-none text-white sm:text-2xl">{pct}%</p>
+        <p className="mt-1 text-xs leading-snug text-white/60">{pct >= 100 ? t.complete : t.completed}</p>
       </div>
     </div>
   );
